@@ -170,11 +170,11 @@
   const next = () => { stop(); S.idx++; save(); run(); };
   const screens = {
     consent() {
-      const pid = cleanPid(S.session.pid) || cleanPid(Q.get("pid")) || (MODE === "online" ? "W" : "L") + S.session.session_id.slice(0, 6).toUpperCase();   // W = online, L = lab; can be overwritten
+      const pid = cleanPid(S.session.pid) || cleanPid(Q.get("pid")) || (MODE === "online" ? "W" : "L") + S.session.session_id.slice(0, 6).toUpperCase();   // W = online, L = lab; only the lab mode can overwrite it (online: read-only, so no names are typed in)
       show(`<h1>${t("introH")}</h1>${t("intro")}${t("consent", ethicsVals())}
         <label class="check"><input type="checkbox" id="age"><span>${t("consentAge")}</span></label>
         <label class="check"><input type="checkbox" id="ok"><span>${t("consentCheck")}</span></label>
-        <p><label>${t("pid")}<br><input type="text" id="pid" value="${pid}" maxlength="40"></label></p>
+        <p><label>${t("pid")}<br><input type="text" id="pid" value="${pid}" maxlength="40"${MODE === "online" ? " readonly" : ""}></label></p>
         <div class="row"><button id="go" disabled>${t("next")}</button></div><p class="credits">${t("credits")}</p>`);
       const upd = () => { $("#go").disabled = !($("#age").checked && $("#ok").checked && cleanPid($("#pid").value)); };
       $("#age").onchange = upd; $("#ok").onchange = upd; $("#pid").oninput = upd;
