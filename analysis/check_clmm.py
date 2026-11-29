@@ -14,7 +14,7 @@ from clmm import CLMM  # noqa: E402
 trials, sessions = sys.argv[1], sys.argv[2]
 item = sys.argv[3] if len(sys.argv) > 3 else "q2"
 t, s = load.from_sheet(trials, sessions)
-t, s_all, _ = ra.clean(t, s, "pilot2-0.4")
+t, s_all, _ = ra.clean(t, s, "pilot2-0.5")
 t = t[(t["mode"] == "lab") & (t["hidden"] == 0)].dropna(subset=[item]).reset_index(drop=True)
 terms = ra._terms(t)
 X_full = pd.concat(list(terms.values()), axis=1)

@@ -63,7 +63,8 @@ def run(pw, mode, lang, shots):
             if shots: p.screenshot(path=f"/tmp/shot_{lang}_seat.png")
             click("#pl"); p.wait_for_selector("#go:not([disabled])", timeout=30000); ok(p.is_disabled("#pl"), "reference cannot be replayed"); click("#go")
         elif p.query_selector("input[name=p5]"):
-            p.click("label:has(input[name=p1][value='2'])"); p.click("label:has(input[name=p3][value='4'])"); p.check("input[name=p2][value='a']"); p.fill("#p4", "5"); p.check("input[name=p5][value='no']"); click("#go")
+            p.click("label:has(input[name=p1][value='2'])"); p.click("label:has(input[name=p3][value='4'])"); p.check("input[name=p2][value='a']"); p.fill("#p4", "5"); p.check("input[name=p5][value='no']")
+            ok(p.is_disabled("#go"), "post: send locked until the prior-participation question is answered"); p.check("input[name=p7][value='no']"); click("#go")
         else: click("#go")
     S = p.evaluate("window.__p2.state()"); tr = S["trials"]
     ok(n_trials == 4 + 12, f"{mode}: 4 practice + 12 recorded trials (got {n_trials})"); ok(len(tr) == 12, "12 trials stored")
@@ -72,7 +73,7 @@ def run(pw, mode, lang, shots):
     ok(all(t["file"].startswith(t["seat"] + "_itdg%d_lr" % t["itdg_ms"]) for t in tr if not t["hidden"]), "file matches seat and ITDG")
     ok(sorted(t["seat"] for t in tr if t["hidden"]) == sorted("LCCR") and all(t["file"] == t["seat"] + "_s00" for t in tr if t["hidden"]), "hidden references: L, C x2, R")
     ok(S["session"]["quiz_attempts"] == 2 and S["session"]["quiz_wrong"] == {"qz1": 1}, "quiz attempts recorded")
-    ok(S["session"]["audio_sample_rate"] == 48000, "48 kHz context"); ok(S["session"]["post"]["hearing_problem"] == "no", "post answers stored")
+    ok(S["session"]["audio_sample_rate"] == 48000, "48 kHz context"); ok(S["session"]["post"]["hearing_problem"] == "no" and S["session"]["post"]["prior_participation"] == "no", "post answers stored (incl. prior participation)")
     ok(all(S["session"].get("ref_played_" + s) == 1 for s in "LCR"), "reference played once per seat")
     if mode == "lab":
         ok(S["session"]["volume_setting"] == "knob 12 o'clock", "lab: volume setting stored")

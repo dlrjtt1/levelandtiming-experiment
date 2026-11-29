@@ -57,7 +57,7 @@ with sync_playwright() as pw:
         elif kind == "seat":
             mark("seat"); click("#pl"); p.wait_for_selector("#go:not([disabled])", timeout=60000); click("#go")
         elif kind == "post":
-            mark("post"); p.click("label:has(input[name=p1][value='3'])"); p.click("label:has(input[name=p3][value='3'])"); p.check("input[name=p2][value='a']"); p.fill("#p4", "5"); p.check("input[name=p5][value='no']"); click("#go")
+            mark("post"); p.click("label:has(input[name=p1][value='3'])"); p.click("label:has(input[name=p3][value='3'])"); p.check("input[name=p2][value='a']"); p.fill("#p4", "5"); p.check("input[name=p5][value='no']"); p.check("input[name=p7][value='no']"); click("#go")
         else:
             mark(kind); click("#go")
     mark("end")

@@ -46,7 +46,7 @@ with sync_playwright() as pw:
             if key not in seen: shot(p, key); seen.add(key)
             click("#pl"); p.wait_for_selector("#go:not([disabled])", timeout=60000); click("#go")
         elif ty == "post":
-            p.click("label:has(input[name=p1][value='2'])"); p.click("label:has(input[name=p3][value='3'])"); p.check("input[name=p2][value='a']"); p.fill("#p4", "5"); p.check("input[name=p5][value='no']")
+            p.click("label:has(input[name=p1][value='2'])"); p.click("label:has(input[name=p3][value='3'])"); p.check("input[name=p2][value='a']"); p.fill("#p4", "5"); p.check("input[name=p5][value='no']"); p.check("input[name=p7][value='no']")
             shot(p, "post", True); click("#go")
         else:
             if key not in seen: shot(p, key); seen.add(key)

@@ -183,7 +183,7 @@ def answer_trial(p):
 
 
 def fill_post(p):
-    p.click("label:has(input[name=p1][value='3'])"); p.click("label:has(input[name=p3][value='2'])"); p.check("input[name=p5][value='no']")
+    p.click("label:has(input[name=p1][value='3'])"); p.click("label:has(input[name=p3][value='2'])"); p.check("input[name=p5][value='no']"); p.check("input[name=p7][value='no']")
 
 
 def advance(p, stop_at_trial=True, post=None):
@@ -441,11 +441,11 @@ def dies(pw):
 
 def corrupt(pw):
     cases = {"not json": "{oops", "null": "null", "number": "42", "empty object": "{}", "array": "[]",
-             "no idx/trials": json.dumps({"done": False, "session": {"debug": True, "version": "pilot2-0.4", "lang": "ja"}}),
-             "bad lang": json.dumps({"idx": 3, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-0.4", "lang": "xx", "seat_order": "LCR", "seed": 1}}),
-             "idx beyond end": json.dumps({"idx": 999, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-0.4", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}}),
-             "bad seat order": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-0.4", "lang": "ja", "seat_order": "XYZ", "seed": 1, "session_id": "ab"}}),
-             "trials not a list": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": "x", "session": {"debug": True, "version": "pilot2-0.4", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}})}
+             "no idx/trials": json.dumps({"done": False, "session": {"debug": True, "version": "pilot2-0.5", "lang": "ja"}}),
+             "bad lang": json.dumps({"idx": 3, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-0.5", "lang": "xx", "seat_order": "LCR", "seed": 1}}),
+             "idx beyond end": json.dumps({"idx": 999, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-0.5", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}}),
+             "bad seat order": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-0.5", "lang": "ja", "seat_order": "XYZ", "seed": 1, "session_id": "ab"}}),
+             "trials not a list": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": "x", "session": {"debug": True, "version": "pilot2-0.5", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}})}
     b, _ = browser(pw)
     for name, val in cases.items():
         ctx = b.new_context(); errs = []
@@ -640,7 +640,7 @@ def monkey_run(pw, debug, seconds, seed):
     ok(len(got) == len(set(got)) and set(got) <= set(range(1, len(tr) + 1)), f"{tag}: receiver has no doubled or unknown trial ({len(got)} rows)")
     if p.query_selector("#dl"):
         ok(sorted(got) == list(range(1, len(tr) + 1)) and W.posts[-1]["final"], f"{tag}: finished, and the receiver has all {len(tr)} trials")
-        ok(ses.get("post", {}).get("hearing_problem") in ("yes", "no", "dk"), f"{tag}: finished only with the required end questions answered")
+        ok(ses.get("post", {}).get("hearing_problem") in ("yes", "no", "dk") and ses.get("post", {}).get("prior_participation") in ("yes", "no"), f"{tag}: finished only with the required end questions answered")
     b.close()
 
 

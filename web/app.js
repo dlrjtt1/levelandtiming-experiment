@@ -348,13 +348,14 @@
         <div class="q"><div class="t">${t("p3")}</div>${scale("p3", t("pLo"), t("pHi"))}</div>
         <div class="q"><div class="t">${t("p4")}</div><input type="number" id="p4" min="0" max="80" step="1" style="max-width:120px"></div>
         <div class="q"><div class="t">${t("p5")}</div>${["yes", "no", "dk"].map((k) => `<label class="check"><input type="radio" name="p5" value="${k}"><span>${t(k)}</span></label>`).join("")}</div>
+        <div class="q"><div class="t">${t("p7")}</div>${["yes", "no"].map((k) => `<label class="check"><input type="radio" name="p7" value="${k}"><span>${t(k)}</span></label>`).join("")}</div>
         <div class="q"><div class="t">${t("p6")}</div><textarea id="p6" maxlength="2000"></textarea></div>
         <div class="row"><button id="go" disabled>${t("submit")}</button></div>`);
-      const upd = () => { $("#go").disabled = !(val("p1") && val("p3") && val("p5")); };
-      bindScales(app, upd); app.querySelectorAll('input[name="p5"]').forEach((e) => (e.onchange = upd));
+      const upd = () => { $("#go").disabled = !(val("p1") && val("p3") && val("p5") && val("p7")); };
+      bindScales(app, upd); app.querySelectorAll('input[name="p5"], input[name="p7"]').forEach((e) => (e.onchange = upd));
       $("#go").onclick = () => {
         S.session.post = { q1q3_difficult: val("p1"), unstable_how: [...app.querySelectorAll('input[name="p2"]:checked')].map((e) => e.value).join(""), unstable_other: $("#p2o").value.trim(),
-          fatigue: val("p3"), experience_years: ((v) => (v === "" || !(Number(v) >= 0 && Number(v) <= 80) ? null : Number(v)))($("#p4").value), hearing_problem: val("p5"), comments: $("#p6").value.trim() };
+          fatigue: val("p3"), experience_years: ((v) => (v === "" || !(Number(v) >= 0 && Number(v) <= 80) ? null : Number(v)))($("#p4").value), hearing_problem: val("p5"), prior_participation: val("p7"), comments: $("#p6").value.trim() };
         S.session.finished_at = now(); next();
       };
     },

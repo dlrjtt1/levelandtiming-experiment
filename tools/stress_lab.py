@@ -121,7 +121,7 @@ def step_until_trial_or_end(p):
             p.click("#pl"); p.wait_for_selector("#go:not([disabled])", timeout=40000); p.click("#go"); continue
         if p.query_selector("input[name=p5]"):
             p.click("label:has(input[name=p1][value='3'])"); p.click("label:has(input[name=p3][value='2'])"); p.check("input[name=p2][value='a']")
-            p.fill("#p4", "3"); p.check("input[name=p5][value='no']"); p.click("#go"); continue
+            p.fill("#p4", "3"); p.check("input[name=p5][value='no']"); p.check("input[name=p7][value='yes']"); p.click("#go"); continue
         p.wait_for_selector("#go:not([disabled])", timeout=60000); p.click("#go")
     return "stuck"
 
@@ -181,6 +181,7 @@ def s1(pw):
     ok(S["session"].get("volume_system") == 62 and S["session"].get("volume_system_end") == 70, f"Mac volume at start/end recorded ({S['session'].get('volume_system')} -> {S['session'].get('volume_system_end')})")
     notes.append(f"left/right mistakes recorded: {S['session'].get('lr_check_errors')} (random answers, so 0 is possible)")
     ok(S["session"].get("quiz_attempts") == 2, "quiz attempts = 2")
+    ok((S["session"].get("post") or {}).get("prior_participation") == "yes", "prior participation answer stored (answered yes here)")
     ok(S["session"]["pid"] in p.inner_text(".code"), "end screen shows the participant code")
     hid = [t for t in tr if t["hidden"]]
     ok(len(hid) == 4 and sorted(t["seat"] for t in hid) == sorted("LCCR"), "4 hidden references (L, C x2, R)")
