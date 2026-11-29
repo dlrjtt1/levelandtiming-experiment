@@ -56,7 +56,7 @@ def new_page(ctx, errs, url=BASE):
 def consent(p, pid):
     p.wait_for_selector("#ok"); ok(p.is_disabled("#go"), "consent: next disabled before both ticks")
     p.check("#ok"); ok(p.is_disabled("#go"), "consent: one tick is not enough (18+ missing)")
-    p.check("#age"); p.fill("#pid", pid); p.click("#go")
+    p.check("#age"); p.click("#go")   # the code is assigned and read-only (pid argument kept for readability)
 
 
 def lr_check(p, wrong_first=True):
@@ -181,7 +181,7 @@ def s1(pw):
     ok(S["session"].get("volume_system") == 62 and S["session"].get("volume_system_end") == 70, f"Mac volume at start/end recorded ({S['session'].get('volume_system')} -> {S['session'].get('volume_system_end')})")
     notes.append(f"left/right mistakes recorded: {S['session'].get('lr_check_errors')} (random answers, so 0 is possible)")
     ok(S["session"].get("quiz_attempts") == 2, "quiz attempts = 2")
-    ok("LSTRESS1" in p.inner_text(".code"), "end screen shows the participant code")
+    ok(S["session"]["pid"] in p.inner_text(".code"), "end screen shows the participant code")
     hid = [t for t in tr if t["hidden"]]
     ok(len(hid) == 4 and sorted(t["seat"] for t in hid) == sorted("LCCR"), "4 hidden references (L, C x2, R)")
     if not QUICK:
@@ -239,7 +239,7 @@ def s4(pw):
     with p.expect_download() as d:
         p.click("#dl")
     data = json.load(open(d.value.path()))
-    ok(len(data["trials"]) == 12 and data["session"]["pid"] == "LSTRESS4", "download holds all 12 trials and the session")
+    ok(len(data["trials"]) == 12 and data["session"]["pid"] == state(p)["session"]["pid"], "download holds all 12 trials and the session")
     p.screenshot(path=f"{SHOTS}/end_fail.png")
     mock.down = False; p.click("#rs"); p.wait_for_timeout(800)          # the network comes back: "send again"
     got = [t["index"] for c in mock.posts for t in c["trials"]]

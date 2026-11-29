@@ -170,16 +170,17 @@
   const next = () => { stop(); S.idx++; save(); run(); };
   const screens = {
     consent() {
-      const pid = cleanPid(S.session.pid) || cleanPid(Q.get("pid")) || (MODE === "online" ? "W" : "L") + S.session.session_id.slice(0, 6).toUpperCase();   // W = online, L = lab; only the lab mode can overwrite it (online: read-only, so no names are typed in)
+      // The code is assigned at random (from the session id) and nobody can change it: not in the field, not with ?pid=.
+      // So no names or other personal data end up in the data (ethics application: "無作為に割り当てた参加者コード").
+      const pid = (MODE === "online" ? "W" : "L") + S.session.session_id.slice(0, 6).toUpperCase();   // W = online, L = lab
       show(`<h1>${t("introH")}</h1>${t("intro")}${t("consent", ethicsVals())}
         <label class="check"><input type="checkbox" id="age"><span>${t("consentAge")}</span></label>
         <label class="check"><input type="checkbox" id="ok"><span>${t("consentCheck")}</span></label>
-        <p><label>${t("pid")}<br><input type="text" id="pid" value="${pid}" maxlength="40"${MODE === "online" ? " readonly" : ""}></label></p>
+        <p><label>${t("pid")}<br><input type="text" id="pid" value="${pid}" readonly tabindex="-1"></label></p>
         <div class="row"><button id="go" disabled>${t("next")}</button></div><p class="credits">${t("credits")}</p>`);
-      const upd = () => { $("#go").disabled = !($("#age").checked && $("#ok").checked && cleanPid($("#pid").value)); };
-      $("#age").onchange = upd; $("#ok").onchange = upd; $("#pid").oninput = upd;
-      $("#pid").onchange = () => { $("#pid").value = cleanPid($("#pid").value); upd(); };   // other characters are removed when the field is left
-      $("#go").onclick = () => { const v = cleanPid($("#pid").value); if (!v || !$("#age").checked || !$("#ok").checked) return upd(); S.session.pid = v; S.session.consent_at = now(); S.session.age18 = true; next(); };
+      const upd = () => { $("#go").disabled = !($("#age").checked && $("#ok").checked); };
+      $("#age").onchange = upd; $("#ok").onchange = upd;
+      $("#go").onclick = () => { if (!$("#age").checked || !$("#ok").checked) return upd(); S.session.pid = pid; S.session.consent_at = now(); S.session.age18 = true; next(); };
     },
     headphones() {
       show(`<h1>${t("hpH")}</h1>${t("hp")}<p><label>${t("hpModel")}<br><input type="text" id="hp" maxlength="80"></label></p>

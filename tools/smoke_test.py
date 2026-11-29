@@ -15,10 +15,7 @@ def run(pw, mode, lang, shots):
     p.goto(f"http://localhost:8765/?mode={mode}&debug=1&lang={lang}" + ("&audiobase=audio_test&ext=wav" if os.path.isdir(os.path.join(root, "audio_test")) else "") + ("&order=LRC" if mode == "online" else ""))
     click = lambda s: p.click(s, timeout=20000)
     p.wait_for_selector("#ok"); p.check("#age"); p.check("#ok")
-    if mode == "online":   # online: the code is given and read-only (no names typed in); lab: the experimenter may overwrite it
-        ok(p.eval_on_selector("#pid", "e => e.readOnly") and p.input_value("#pid").startswith("W"), "online: participant code is pre-filled (W...) and read-only")
-    else:
-        ok(not p.eval_on_selector("#pid", "e => e.readOnly"), "lab: participant code can be edited"); p.fill("#pid", "T01")
+    ok(p.eval_on_selector("#pid", "e => e.readOnly") and p.input_value("#pid").startswith("W" if mode == "online" else "L"), f"{mode}: participant code assigned (W/L...) and read-only")
     click("#go")
     if mode == "online":
         p.wait_for_selector("#hp"); ok(p.is_disabled("#go"), "headphone screen needs model and tick"); p.fill("#hp", "Test HD600"); p.check("#ok"); click("#go")

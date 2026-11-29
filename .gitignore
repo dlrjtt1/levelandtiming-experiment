@@ -20,3 +20,6 @@ analysis_out/
 data/
 sim/
 __pycache__/
+
+# ethics-review documents (application, consent forms) are not published: kept only in the local copy
+rinri/

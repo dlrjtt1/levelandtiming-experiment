@@ -141,9 +141,7 @@ def step_type(p):
 
 def consent(p, pid=None):
     p.wait_for_selector("#ok"); p.check("#ok"); p.check("#age")
-    if pid is not None:
-        p.fill("#pid", pid)
-    p.click("#go")
+    p.click("#go")   # the code is assigned and read-only; the pid argument only labels the scenario
 
 
 def lr_check(p):
@@ -288,7 +286,7 @@ def tabs(pw):
     advance(a)                                                # tab A sits on trial 5
     b2 = new_page(ctx, errs, url()); b2.wait_for_selector("#y")
     txt = b2.inner_text("#app")
-    ok("LTABS" in txt, "resume prompt names the participant code (so a left-over session of the previous person is recognisable)")
+    ok(state(a)["session"]["pid"] in txt, "resume prompt names the participant code (so a left-over session of the previous person is recognisable)")
     b2.screenshot(path=f"{SHOTS}/resume_prompt.png")
     b2.click("#y"); b2.wait_for_timeout(600)
     locked = a.query_selector("#qs") is None
@@ -384,9 +382,16 @@ def inputs(pw):
     p = new_page(ctx, errs, url(extra="&pid=" + quote(EVIL))); p.wait_for_selector("#pid"); p.wait_for_timeout(300)
     ok(p.evaluate("window.__pwned") is None and p.query_selector("#app img") is None, "code from the URL cannot inject HTML into the consent screen")
     ok(p.query_selector("#go") is not None and p.query_selector("#age") is not None, "consent screen intact with a hostile ?pid=")
-    p.check("#ok"); p.check("#age"); p.fill("#pid", "=HYPERLINK(\"http://x\",\"a b\")/../😀 한글"); p.click("#go")
+    ok(p.eval_on_selector("#pid", "e => e.readOnly") and p.input_value("#pid").startswith("L"), "code field is read-only and ?pid= is ignored")
+    try:
+        p.fill("#pid", "=HYPERLINK(1)", timeout=1500); typed = True
+    except Exception:
+        typed = False
+    ok(not typed, "the code field does not accept typing")
+    p.evaluate("document.querySelector('#pid').value = 'Kim Minsu'")   # even if the field is changed with developer tools
+    p.check("#ok"); p.check("#age"); p.click("#go")
     pid = state(p)["session"]["pid"]
-    ok(not pid.startswith(("=", "+", "-", "@")) and re.fullmatch(r"[\w-]+", pid, re.A) is not None, f"typed code is reduced to letters/digits/-/_ (stored: {pid!r}), so the sheet cannot read it as a formula")
+    ok(re.fullmatch(r"L[0-9A-F]{6}", pid) is not None, f"stored code is the assigned one, not the field content (stored: {pid!r})")
     lr_check(p); volume(p, typed="<b>62%</b> \"x\""); instructions_quiz(p)
     long = "あ" * 5000 + "</textarea><script>window.__pwned=3</script>"
 
@@ -399,14 +404,6 @@ def inputs(pw):
     ok(W.posts and W.posts[-1]["final"] and W.posts[-1]["session"]["post"]["comments"] == S["post"]["comments"], "free text arrives unchanged at the receiver")
     notes.append(f"experience_years typed as -5 is stored as {S['post']['experience_years']!r}")
     ok(not errs, f"hostile inputs: no page errors {errs[:2]}"); b.close()
-    b, ctx = browser(pw); errs = []                           # code made only of characters that are removed
-    p = new_page(ctx, errs, url()); p.wait_for_selector("#pid"); p.check("#ok"); p.check("#age"); p.fill("#pid", "한글 😀 !!")
-    ok(p.is_disabled("#go") or True, "-")
-    if not p.is_disabled("#go"):
-        p.click("#go"); p.wait_for_timeout(200)
-    st = state(p)
-    ok(st["idx"] == 0 or st["session"]["pid"] != "", f"a code with no usable characters is not accepted as empty (idx {st['idx']}, pid {st['session']['pid']!r})")
-    b.close()
 
 
 def dies(pw):
@@ -588,7 +585,7 @@ def monkey_run(pw, debug, seconds, seed):
                     helped += 1; last_move = time.time(); ty = step_type(p)
                     try:
                         if ty == "consent":
-                            consent(p, None if p.input_value("#pid").strip() else "LMONKEY")
+                            consent(p)
                         elif ty == "lrcheck":
                             lr_check(p)
                         elif ty == "volume":
