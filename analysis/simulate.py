@@ -40,6 +40,7 @@ def trials_for(order, rng):
 
 Q3_MODE = "default"   # default: Q3 shares the condition pattern with its own noise; same: Q3 = Q1 (merge rule should merge);
                       # independent: Q3 follows its own reliable condition pattern, unrelated to Q1's (merge rule should keep them separate)
+                      # noise: Q3 is pure noise, no reliability (should not merge: separate, or undetermined if most listeners drop out)
 
 
 def answer(tr, subj, s_lv, s_it, random_responder, rng, constant=None):
@@ -59,6 +60,8 @@ def answer(tr, subj, s_lv, s_it, random_responder, rng, constant=None):
         out[q] = int(np.clip(np.round(mu + subj + rng.normal(0, 1) + 3), 1, 5))
     if Q3_MODE == "same" and not tr["hidden"]:
         out["q3"] = out["q1"]
+    elif Q3_MODE == "noise" and not tr["hidden"]:
+        out["q3"] = int(rng.integers(1, 6))
     elif Q3_MODE == "independent" and not tr["hidden"]:   # Q3 follows its own, equally reliable pattern (ITDG only, reversed), unrelated to Q1's
         ii = ITDGS.index(tr["itdg_ms"]); li = LEVELS.index(tr["level_ratio_db"])
         own = 1.2 * (ii - 1) + 0.6 * ((li % 2) - 0.5)
@@ -98,7 +101,7 @@ def session(pid, mode, order, rng, t0, random_responder=False, debug=False, fini
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--lab", type=int, default=30); ap.add_argument("--online", type=int, default=8)
     ap.add_argument("--out", default="sim"); ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--q3", choices=["default", "same", "independent"], default="default", help="how Q3 relates to Q1 (to check the merge rule)")
+    ap.add_argument("--q3", choices=["default", "same", "independent", "noise"], default="default", help="how Q3 relates to Q1 (to check the merge rule)")
     ap.add_argument("--constant", type=int, default=0, help="number of extra lab listeners who answer 3 everywhere (undefined correlations)")
     a = ap.parse_args(); global Q3_MODE; Q3_MODE = a.q3; rng = np.random.default_rng(a.seed); os.makedirs(a.out, exist_ok=True)
     t0 = datetime(2027, 3, 1, 1, 0, tzinfo=timezone.utc)

@@ -61,10 +61,16 @@ Output per mode (lab = main data, online = secondary, analysed separately):
 - **Q1–Q3 merge rule (fixed 2026-11-30 before data; replaces the earlier fixed threshold ρ ≥ 0.8, which had no source):**
   per listener, `r13` = Spearman correlation of Q1 and Q3 over the 60 trials without hidden references; `r_retest_q1`,
   `r_retest_q3` = Spearman correlation between the two centre-seat repetitions (15 conditions, paired by file);
-  `r_retest` = the smaller of the two. An undefined correlation (one answer value only) is NaN and left out of the median.
-  If median(`r13`) ≥ median(`r_retest`) over listeners, Q1 and Q3 cannot be told apart beyond measurement error ("merge"):
+  `r_retest` = √(`r_retest_q1` · `r_retest_q3`), the geometric mean, because an observed correlation is attenuated by the
+  reliabilities of both measures (Spearman, C. 1904. The proof and measurement of association between two things. *The
+  American Journal of Psychology* 15(1), 72–101, doi:10.2307/1412159). The smaller of the two (first version of the rule)
+  let one unreliable item push the decision towards "merge". A listener with an undefined (one answer value only) or
+  non-positive retest correlation has no defined reliability and leaves **both** medians, so they come from the same
+  listeners; the report gives how many were left out. If median(`r13`) ≥ median(`r_retest`), Q1 and Q3 cannot be told
+  apart beyond measurement error ("merge"; ties merge, the rule has no margin):
   the main tests (H1, level steps, −9/−6 equivalence, ITDG pairs, H2) are run once more on `q13 = (q1 + q3) / 2` and
-  reported as an extra item; the Q1 and Q3 results stay. Otherwise "separate", no extra analysis. Before and after
+  reported as an extra item; the Q1 and Q3 results stay. Otherwise "separate", no extra analysis; "undetermined" if no
+  listener has a defined reliability. Before and after
   exclusions, as everything else. Outputs: `merge_rule_*.csv` (per listener), `merge_decision_*.csv`,
   `contrasts_q13_*.csv` (only when merged).
 - **Exploratory: shape of the condition effects on Q1 vs Q3:** per listener, (contrast on Q1) − (contrast on Q3) for the
@@ -76,7 +82,8 @@ Output per mode (lab = main data, online = secondary, analysed separately):
 
 ```sh
 python analysis/simulate.py --out /tmp/sim
-# checks of the Q1-Q3 merge rule: --q3 same (expect "merge") or --q3 independent (expect "separate");
+# checks of the Q1-Q3 merge rule: --q3 same (expect "merge"), --q3 independent (expect "separate"),
+# --q3 noise (Q3 pure noise: expect "separate" or "undetermined", never "merge");
 # --constant 2 adds two listeners who answer 3 everywhere (their correlations are undefined and left out)
 python analysis/simulate.py --out /tmp/sim_same --q3 same --constant 2
 python analysis/run_analysis.py --sheet /tmp/sim/trials.csv /tmp/sim/sessions.csv --out /tmp/sim_out
