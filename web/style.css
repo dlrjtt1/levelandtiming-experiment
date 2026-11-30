@@ -163,4 +163,9 @@ body:not(.immersive) #app { padding-top:110px; }
 .code { margin-top:14px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; }
 
 /* narrow laptop screens: keep the scale ends inside the panel */
-@media (max-width:1299px) { .panel .q { grid-template-columns:minmax(180px,30%) minmax(0,1fr); gap:14px; } .scale { gap:10px; } .scale .end { white-space:normal; } .scale .dots { gap:7px; } .scale label span { width:34px; height:34px; } }
+/* (the two-column question layout only from 761 px; below that the one-column phone layout above applies) */
+@media (min-width:761px) and (max-width:1299px) { .panel .q { grid-template-columns:minmax(180px,30%) minmax(0,1fr); gap:14px; } }
+@media (max-width:1299px) { .scale { gap:10px; } .scale .end { white-space:normal; } .scale .dots { gap:7px; } .scale label span { width:34px; height:34px; } }
+
+/* phones (kept last so that the unconditional .panel .q column rules above cannot override it): one column, scale full width */
+@media (max-width:760px) { .panel .q { grid-template-columns:1fr; gap:8px; } }

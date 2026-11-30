@@ -197,7 +197,10 @@
         show(`<h1>${t("lrH")}</h1><p>${t("lr")}</p>${msg ? `<p class="warn">${msg}</p>` : ""}
           <div class="lr"><button id="pl" class="playbig" aria-label="${t("play")}"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
           <div class="row"><button class="ghost" id="bl" disabled>${t("left")}</button><button class="ghost" id="br" disabled>${t("right")}</button></div><p class="note" id="st">0 / 2</p></div>`);
-        $("#pl").onclick = () => { beep(seq[i]); $("#bl").disabled = $("#br").disabled = false; };
+        $("#pl").onclick = () => {   // one beep at a time: repeated clicks would stack the tones (8 clicks = about 13 dB above the loudest stimulus)
+          const pl = $("#pl"); pl.disabled = true; beep(seq[i]); $("#bl").disabled = $("#br").disabled = false;
+          setTimeout(() => { if (pl.isConnected) pl.disabled = false; }, 1400);
+        };
         const ans = (a) => {
           if (a !== seq[i]) { S.session.lr_check_errors = (S.session.lr_check_errors || 0) + 1; save(); return begin(t("lrWrong")); }
           i++; $("#bl").disabled = $("#br").disabled = true; $("#st").textContent = `${i} / 2`;
@@ -205,8 +208,10 @@
         };
         $("#bl").onclick = () => ans("L"); $("#br").onclick = () => ans("R");
       };
-      const beep = (side) => { // three short tones in one ear
-        const c = ac(), m = c.createChannelMerger(2), g = c.createGain(), o = c.createOscillator();
+      let tone = null;
+      const beep = (side) => { // three short tones in one ear; a tone still playing (e.g. after a wrong answer restarted the check) is stopped first
+        if (tone) { try { tone.stop(); } catch (e) { /* already stopped */ } tone = null; }
+        const c = ac(), m = c.createChannelMerger(2), g = c.createGain(), o = c.createOscillator(); tone = o;
         o.frequency.value = 500; g.gain.value = 0; o.connect(g); g.connect(m, 0, side === "L" ? 0 : 1); m.connect(c.destination);
         const t0 = c.currentTime + 0.05;
         for (let k = 0; k < 3; k++) { g.gain.setValueAtTime(0, t0 + k * 0.4); g.gain.linearRampToValueAtTime(0.1, t0 + k * 0.4 + 0.02); g.gain.setValueAtTime(0.1, t0 + k * 0.4 + 0.22); g.gain.linearRampToValueAtTime(0, t0 + k * 0.4 + 0.25); }
@@ -388,10 +393,15 @@
   const build = () => window.P2Design.buildSteps(design, S.session.seat_order, S.session.seed, { mode: MODE, repetitions: CFG.repetitions, trialsPerRep: DEBUG ? 2 : 0 });
   async function assignOrder() {
     const o = Q.get("order"); if (o && CFG.seatOrders.includes(o)) return [o, "url"];
-    if (M.assign && !DEBUG) { try { const x = await (await fetch(M.assign, { cache: "no-store" })).json(); if (CFG.seatOrders.includes(x.order)) return [x.order, "server"]; } catch (e) { /* fall through */ } }
+    if (M.assign && !DEBUG) {   // the Apps Script answers in about 2-3 s; without an answer within 8 s a random order is used
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+      try { const x = await (await fetch(M.assign, { cache: "no-store", signal: ctl.signal })).json(); if (CFG.seatOrders.includes(x.order)) return [x.order, "server"]; } catch (e) { /* timeout or error: fall through */ } finally { clearTimeout(timer); }
+    }
     return [CFG.seatOrders[Math.floor(Math.random() * CFG.seatOrders.length)], "random"];
   }
+  let started = false;   // fresh() runs once per page: a second click while the order is being fetched would make a second session and a second assign row
   async function fresh(lang) {
+    if (started) return; started = true;
     await setLang(lang);
     const rnd = new Uint32Array(3); crypto.getRandomValues(rnd);
     const [order, src] = await assignOrder();
@@ -432,8 +442,12 @@
       return;
     }
     const ql = Q.get("lang");
-    if (LANGS.includes(ql)) return await fresh(ql);
-    show(`<div class="mid"><p class="eyebrow">언어 / 言語 / Language</p><div class="langs"><button class="ghost" data-l="ko">한국어</button><button class="ghost" data-l="ja">日本語</button><button class="ghost" data-l="en">English</button></div></div>`);
-    app.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => fresh(b.dataset.l).catch(bootFail)));
+    const LOADING = "불러오는 중 / 読み込み中 / Loading…";
+    if (LANGS.includes(ql)) { show(`<div class="mid"><p class="note">${LOADING}</p></div>`); return await fresh(ql); }
+    show(`<div class="mid"><p class="eyebrow">언어 / 言語 / Language</p><div class="langs"><button class="ghost" data-l="ko">한국어</button><button class="ghost" data-l="ja">日本語</button><button class="ghost" data-l="en">English</button></div><p class="note" id="ld" hidden>${LOADING}</p></div>`);
+    app.querySelectorAll("[data-l]").forEach((b) => (b.onclick = () => {
+      app.querySelectorAll("[data-l]").forEach((x) => { x.disabled = true; }); $("#ld").hidden = false;   // visible at once: the order request takes a few seconds
+      fresh(b.dataset.l).catch(bootFail);
+    }));
   } catch (e) { bootFail(e); }
 })();
