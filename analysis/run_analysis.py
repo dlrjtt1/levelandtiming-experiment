@@ -16,9 +16,9 @@ Everything that decides the result was fixed before data collection (project doc
 - linear mixed model (random intercept per listener) with likelihood-ratio tests per term, sum coding: supporting, not primary
 - cumulative link mixed model with the same terms (clmm.py): sensitivity analysis for treating the 1-5 answers as numbers
 - conditions in which Q1-Q3 all stay above the midpoint (lower 95 % CI bound > 3): exploratory description
-- Q1-Q3 merge rule (fixed 2026-11-30): median over listeners of r13 (Spearman Q1-Q3, 60 trials) >= median of r_retest
-  (geometric mean of the seat-C retest Spearman correlations of Q1 and Q3; listeners with an undefined or non-positive retest
-  correlation leave both medians) -> the main tests are repeated on q13 = (q1 + q3) / 2;
+- Q1-Q3 merge rule (fixed 2026-11-30): median over listeners of r13 (Spearman Q1-Q3, 60 trials) >=
+  r_ref = geometric mean of the group medians of the seat-C retest Spearman correlations of Q1 and Q3 (no listener dropped;
+  a group median <= 0 -> separate) -> the main tests are repeated on q13 = (q1 + q3) / 2;
   exploratory: per-listener (Q1 contrast - Q3 contrast) for the ITDG pairs and H2, mean and 95 % CI
 Lab (in-person) and online data are analysed separately; lab is the main data set.
 """
@@ -245,30 +245,34 @@ def _spearman(a, b):
 
 def merge_rule(t):
     """Per listener: r13 = Spearman(Q1, Q3) over the 60 trials without hidden references; r_retest_q1/q3 = Spearman between
-    the two centre-seat repetitions (15 conditions, paired by file); r_retest = sqrt(r_retest_q1 * r_retest_q3), the
-    geometric mean, because the observed correlation of two measures is attenuated by the reliabilities of both
-    (Spearman, C. 1904, The American Journal of Psychology 15(1), 72-101, doi:10.2307/1412159). The smaller of the two
-    (used before 2026-11-30) let one unreliable item push the decision towards "merge".
-    A listener whose retest reliability is undefined (either retest correlation NaN or <= 0) gets r_retest = NaN and leaves
-    BOTH medians, so that the two medians come from the same listeners.
-    Decision: median(r13) >= median(r_retest) -> "merge" (ties merge; the rule has no margin): the main tests are run once
-    more on q13 = (q1 + q3) / 2, Q1/Q3 results stay. Otherwise "separate". No listener with both values -> "undetermined"
-    (no extra analysis)."""
+    the two centre-seat repetitions (15 conditions, paired by file).
+    Group level: m13 = median r13; g_q1, g_q3 = median of each retest correlation; r_ref = sqrt(g_q1 * g_q3), the geometric
+    mean, because an observed correlation is attenuated by the reliabilities of both measures (Spearman, C. 1904, The
+    American Journal of Psychology 15(1), 72-101, doi:10.2307/1412159). Only NaN (one answer value only) leaves a median; no
+    listener is dropped for a retest correlation <= 0: with 15 conditions these are noisy and often <= 0, and dropping them
+    would push the reference upwards (an earlier version did, 2026-11-30).
+    Decision: g_q1 or g_q3 <= 0 or NaN -> "separate" (no reproducible condition effect on that item); else m13 >= r_ref ->
+    "merge" (ties merge; the rule has no margin): the main tests are run once more on q13 = (q1 + q3) / 2, Q1/Q3 results
+    stay; else "separate". No defined r13 at all -> "undetermined" (no extra analysis)."""
     d = t[t["hidden"] == 0]; rows = []
     for pid, g in d.groupby("pid"):
         r = dict(pid=pid, r13=_spearman(g["q1"], g["q3"]))
         c = g[g["seat"] == "C"].pivot_table(index="file", columns="rep", values=["q1", "q3"])
         for it in ("q1", "q3"):
             r[f"r_retest_{it}"] = _spearman(c[(it, 1)], c[(it, 2)]) if (it, 1) in c and (it, 2) in c else np.nan
-        a, b = r["r_retest_q1"], r["r_retest_q3"]
-        r["r_retest"] = float(np.sqrt(a * b)) if (pd.notna(a) and pd.notna(b) and a > 0 and b > 0) else np.nan
-        r["used"] = bool(pd.notna(r["r_retest"]) and pd.notna(r["r13"]))
         rows.append(r)
-    df = pd.DataFrame(rows)
-    u = df[df["used"]]
-    m13, mre = (u["r13"].median(), u["r_retest"].median()) if len(u) else (np.nan, np.nan)
-    decision = "undetermined" if not len(u) else ("merge" if m13 >= mre else "separate")
-    info = dict(median_r13=m13, median_r_retest=mre, n_used=int(len(u)), n_left_out=int(len(df) - len(u)), decision=decision)
+    df = pd.DataFrame(rows, columns=["pid", "r13", "r_retest_q1", "r_retest_q3"])
+    m13, g1, g3 = df["r13"].median(), df["r_retest_q1"].median(), df["r_retest_q3"].median()
+    n13, n1, n3 = (int(df[c].notna().sum()) for c in ("r13", "r_retest_q1", "r_retest_q3"))
+    ok_ref = pd.notna(g1) and pd.notna(g3) and g1 > 0 and g3 > 0
+    r_ref = float(np.sqrt(g1 * g3)) if ok_ref else np.nan
+    if n13 == 0:
+        decision = "undetermined"
+    elif not ok_ref:
+        decision = "separate"
+    else:
+        decision = "merge" if m13 >= r_ref else "separate"
+    info = dict(m13=m13, n_r13=n13, g_q1=g1, n_q1=n1, g_q3=g3, n_q3=n3, r_ref=r_ref, decision=decision)
     return df, info
 
 
@@ -519,22 +523,23 @@ def write_report(out, mode, simulated, log, s_all, scr, res, res_all, lm, lm_all
     tab = t_main[t_main["hidden"] == 0].groupby(["seat", "itdg_ms", "level_ratio_db"])[list(ITEMS)].mean().round(2).reset_index()
     L.append("\n<details><summary>표로 보기 (좌석 × ITDG × 레벨비, 응답 평균)</summary>\n\n" + md_table(tab, 2) + "\n\n</details>")
     L.append("\n### 2.1 Q1·Q3 통합 규칙 (데이터 수집 전 확정, 2026-11-30)")
-    L.append("참가자마다 r13 = 숨은 기준음을 뺀 60시행에서 Q1과 Q3의 Spearman 상관, r_retest = C석 1·2회차(15조건, 같은 파일끼리)의 Spearman 상관을 Q1과 Q3에서 각각 구한 뒤 두 값의 기하평균 √(r_retest_q1 · r_retest_q3). 관측 상관은 두 측정의 신뢰도에 의해 함께 감쇠하므로 두 문항의 신뢰도를 모두 반영한다(Spearman, 1904, *The American Journal of Psychology* 15(1), 72–101, doi:10.2307/1412159). 두 재검사 상관 중 하나라도 정의되지 않거나(응답이 한 값뿐) 0 이하인 참가자는 재검사 신뢰도를 정의할 수 없으므로 **r13과 r_retest 두 중앙값에서 모두 뺀다**. **같은 참가자 집합의 중앙값으로 median(r13) ≥ median(r_retest)이면 통합**: Q1과 Q3를 측정 오차 수준에서 구별할 수 없다고 보고 q13 = (q1 + q3) / 2로 주 검정(H1, 레벨 인접 단계, −9/−6 동등성, ITDG 쌍, H2)을 한 번 더 한다. Q1·Q3 개별 결과는 그대로 둔다. 아니면 분리.")
+    L.append("참가자마다 r13 = 숨은 기준음을 뺀 60시행에서 Q1과 Q3의 Spearman 상관, r_retest_q1·r_retest_q3 = C석 1·2회차(15조건, 같은 파일끼리)의 Spearman 상관. 집단 수준에서 m13 = r13의 참가자 중앙값, g_q1·g_q3 = 각 재검사 상관의 참가자 중앙값, r_ref = √(g_q1 · g_q3)(관측 상관은 두 측정의 신뢰도에 의해 함께 감쇠하므로 두 문항의 신뢰도를 모두 반영: Spearman, 1904, *The American Journal of Psychology* 15(1), 72–101, doi:10.2307/1412159). 응답이 한 값뿐이라 정의되지 않는 값(NaN)만 해당 중앙값에서 빼고, 0 이하인 참가자는 빼지 않는다(15조건 재검사 상관은 잡음이 커 0 이하가 많고, 빼면 기준값이 위로 치우친다). **판정:** g_q1 또는 g_q3가 0 이하이면 분리(그 문항에 재현되는 조건 효과가 없음). 아니면 m13 ≥ r_ref이면 통합: q13 = (q1 + q3) / 2로 주 검정(H1, 레벨 인접 단계, −9/−6 동등성, ITDG 쌍, H2)을 한 번 더 하고 Q1·Q3 개별 결과는 그대로 둔다. 아니면 분리.")
     rows = []
     for lab, (mr_, mi_, _, _) in (("주 분석(제외 후)", mg), ("전체 표본(제외 전)", mg_all)):
-        rows.append({"표본": lab, "median r13": mi_["median_r13"], "median r_retest": mi_["median_r_retest"], "사용 인원": mi_["n_used"], "뺀 인원(신뢰도 정의 불가)": mi_["n_left_out"],
+        rows.append({"표본": lab, "m13": mi_["m13"], "n (r13)": mi_["n_r13"], "g_q1": mi_["g_q1"], "n (q1)": mi_["n_q1"], "g_q3": mi_["g_q3"], "n (q3)": mi_["n_q3"], "r_ref": mi_["r_ref"],
                      "판정": {"merge": "통합(merge)", "separate": "분리(separate)"}.get(mi_["decision"], "판정 불가(undetermined)")})
     L.append(md_table(pd.DataFrame(rows), 3))
     mr, mi, q13, prof = mg
-    L.append(f"\n재검사 신뢰도를 정의할 수 없어 두 중앙값에서 뺀 참가자: {mi['n_left_out']}명(주 분석). 두 중앙값이 같으면 통합으로 판정하며, 규칙에 여유폭이 없으므로 두 값이 가까우면 판정이 표본 구성에 민감하다.")
+    L.append("\n여유폭이 없는 규칙이라 두 값이 같으면 통합으로 판정하며, m13과 r_ref가 가까우면 판정이 표본 구성에 따라 흔들릴 수 있다.")
     if mi["decision"] == "undetermined":
-        L.append("\n**요약:** 재검사 신뢰도를 정의할 수 있는 참가자가 없어 판정할 수 없다. q13 분석은 하지 않는다.")
+        L.append("\n**요약:** 정의되는 r13이 하나도 없어 판정할 수 없다. q13 분석은 하지 않는다.")
     elif mi["decision"] == "merge":
-        L.append("\n**요약:** 주 분석 표본에서 Q1·Q3의 문항 간 상관이 재검사 신뢰도 이상이므로, 두 문항을 측정 오차를 넘어 구별할 근거가 없다. q13 결과를 Q1·Q3 개별 결과와 함께 제시한다.")
+        L.append("\n**요약:** 주 분석 표본에서 Q1·Q3의 문항 간 상관(m13)이 재검사 신뢰도 기준(r_ref) 이상이므로, 두 문항을 측정 오차를 넘어 구별할 근거가 없다. q13 결과를 Q1·Q3 개별 결과와 함께 제시한다.")
         sh = q13.copy(); sh["p_adj"] = sh["p_adj"].map(pstr); sh["p"] = sh["p"].map(pstr)
         L.append("\n**q13 = (Q1 + Q3) / 2**\n\n" + md_table(sh[["contrast", "n", "mean_diff", "ci_low", "ci_high", "d_z", "p", "p_adj", "adjust"]], 2))
     else:
-        L.append("\n**요약:** 주 분석 표본에서 Q1·Q3의 문항 간 상관이 재검사 신뢰도보다 낮으므로, 두 문항은 측정 오차를 넘어 서로 다른 정보를 담고 있다고 보고 따로 분석한다(q13 분석 없음).")
+        why = "g_q1 또는 g_q3가 0 이하라 그 문항에 재현되는 조건 효과가 없으므로" if not (pd.notna(mi["r_ref"])) else "Q1·Q3의 문항 간 상관(m13)이 재검사 신뢰도 기준(r_ref)보다 낮으므로, 두 문항은 측정 오차를 넘어 서로 다른 정보를 담고 있다고 보고"
+        L.append(f"\n**요약:** 주 분석 표본에서 {why} 따로 분석한다(q13 분석 없음).")
     if mg_all[1]["decision"] != mi["decision"]:
         L.append("\n제외 전 전체 표본에서는 판정이 다르다(위 표). 주 판정은 제외 후 표본을 따른다.")
     L.append("\n참가자별 값: `merge_rule_%s_main.csv`." % mode)
