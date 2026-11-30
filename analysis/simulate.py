@@ -38,7 +38,13 @@ def trials_for(order, rng):
     return out
 
 
-def answer(tr, subj, s_lv, s_it, random_responder, rng):
+Q3_MODE = "default"   # default: Q3 shares the condition pattern with its own noise; same: Q3 = Q1 (merge rule should merge);
+                      # independent: Q3 follows its own reliable condition pattern, unrelated to Q1's (merge rule should keep them separate)
+
+
+def answer(tr, subj, s_lv, s_it, random_responder, rng, constant=None):
+    if constant is not None:                              # answers the same value everywhere (correlations undefined)
+        return {q: constant for q in ITEM_K}
     if random_responder:
         return {q: int(rng.integers(1, 6)) for q in ITEM_K}
     side = tr["seat"] in ("L", "R")
@@ -51,10 +57,16 @@ def answer(tr, subj, s_lv, s_it, random_responder, rng):
             inter = -0.30 if (ii == 2 and li >= 3) else 0.0
             mu = 0.9 + k * (LV_MU[li] + IT_MU[ii] + inter + (SIDE_IT[ii] - 0.2 if side else 0)) + s_lv * (li - 2) / 2 + s_it * (ii - 1)
         out[q] = int(np.clip(np.round(mu + subj + rng.normal(0, 1) + 3), 1, 5))
+    if Q3_MODE == "same" and not tr["hidden"]:
+        out["q3"] = out["q1"]
+    elif Q3_MODE == "independent" and not tr["hidden"]:   # Q3 follows its own, equally reliable pattern (ITDG only, reversed), unrelated to Q1's
+        ii = ITDGS.index(tr["itdg_ms"]); li = LEVELS.index(tr["level_ratio_db"])
+        own = 1.2 * (ii - 1) + 0.6 * ((li % 2) - 0.5)
+        out["q3"] = int(np.clip(np.round(3 + own + rng.normal(0, 0.6)), 1, 5))
     return out
 
 
-def session(pid, mode, order, rng, t0, random_responder=False, debug=False, finished=True, cut=None):
+def session(pid, mode, order, rng, t0, random_responder=False, debug=False, finished=True, cut=None, constant=None):
     sid = "%016x" % int(rng.integers(0, 2**63))
     subj, s_lv, s_it = rng.normal(0, 0.7), rng.normal(0, 0.3), rng.normal(0, 0.2)
     trs = trials_for(order, rng)
@@ -63,7 +75,7 @@ def session(pid, mode, order, rng, t0, random_responder=False, debug=False, fini
     now = t0 + timedelta(minutes=3)
     rows = []
     for tr in trs:
-        a = answer(tr, subj, s_lv, s_it, random_responder, rng)
+        a = answer(tr, subj, s_lv, s_it, random_responder, rng, constant)
         listen = float(np.clip(rng.normal(9, 3), 5, 12.1)); rt = listen + max(0, rng.normal(2, 1.5))
         now += timedelta(seconds=rt + 1.4)
         rows.append(dict(session_id=sid, index=tr["index"], block=tr["block"], seat=tr["seat"], rep=tr["rep"], n=tr["n"], file=tr["file"], hidden=tr["hidden"],
@@ -86,7 +98,9 @@ def session(pid, mode, order, rng, t0, random_responder=False, debug=False, fini
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--lab", type=int, default=30); ap.add_argument("--online", type=int, default=8)
     ap.add_argument("--out", default="sim"); ap.add_argument("--seed", type=int, default=7)
-    a = ap.parse_args(); rng = np.random.default_rng(a.seed); os.makedirs(a.out, exist_ok=True)
+    ap.add_argument("--q3", choices=["default", "same", "independent"], default="default", help="how Q3 relates to Q1 (to check the merge rule)")
+    ap.add_argument("--constant", type=int, default=0, help="number of extra lab listeners who answer 3 everywhere (undefined correlations)")
+    a = ap.parse_args(); global Q3_MODE; Q3_MODE = a.q3; rng = np.random.default_rng(a.seed); os.makedirs(a.out, exist_ok=True)
     t0 = datetime(2027, 3, 1, 1, 0, tzinfo=timezone.utc)
     sessions, trials = [], []
 
@@ -101,6 +115,8 @@ def main():
         add(*session(f"L{i:05X}", "lab", ORDERS[i % 6], rng, t0 + timedelta(hours=i), random_responder=i in (5, 17)), resend=(i == 3))
     for i in range(a.online):
         add(*session(f"W{i:05X}", "online", ORDERS[i % 6], rng, t0 + timedelta(days=1, hours=i)))
+    for i in range(a.constant):
+        add(*session(f"LC{i:04X}", "lab", ORDERS[i % 6], rng, t0 + timedelta(days=2, hours=i), constant=3))
     add(*session("LDEBUG", "lab", "LCR", rng, t0, debug=True))
     add(*session("TEST_DELETE_ME", "lab", "CRL", rng, t0))
     add(*session("LCUT01", "lab", "RLC", rng, t0, finished=False, cut=30))

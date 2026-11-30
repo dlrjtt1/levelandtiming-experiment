@@ -58,13 +58,27 @@ Output per mode (lab = main data, online = secondary, analysed separately):
 - **Conditions where all three ratings stay above the midpoint (exploratory, rule fixed 2026-11-28 before data):** for each
   seat × ITDG × level ratio, the lower bound of the 95 % CI of the mean over listeners is above 3 for Q1, Q2 and Q3 (centre
   seat: each listener's mean of the two repetitions). No multiplicity correction; a description, not a test.
-- **Data quality:** hidden-reference answers, `q1_hard` rate, centre-seat retest, Q1–Q3 separability, duration,
-  listening time, comprehension-quiz attempts, post-questionnaire, Mac volume (lab).
+- **Q1–Q3 merge rule (fixed 2026-11-30 before data; replaces the earlier fixed threshold ρ ≥ 0.8, which had no source):**
+  per listener, `r13` = Spearman correlation of Q1 and Q3 over the 60 trials without hidden references; `r_retest_q1`,
+  `r_retest_q3` = Spearman correlation between the two centre-seat repetitions (15 conditions, paired by file);
+  `r_retest` = the smaller of the two. An undefined correlation (one answer value only) is NaN and left out of the median.
+  If median(`r13`) ≥ median(`r_retest`) over listeners, Q1 and Q3 cannot be told apart beyond measurement error ("merge"):
+  the main tests (H1, level steps, −9/−6 equivalence, ITDG pairs, H2) are run once more on `q13 = (q1 + q3) / 2` and
+  reported as an extra item; the Q1 and Q3 results stay. Otherwise "separate", no extra analysis. Before and after
+  exclusions, as everything else. Outputs: `merge_rule_*.csv` (per listener), `merge_decision_*.csv`,
+  `contrasts_q13_*.csv` (only when merged).
+- **Exploratory: shape of the condition effects on Q1 vs Q3:** per listener, (contrast on Q1) − (contrast on Q3) for the
+  three ITDG pairs and H2; mean and 95 % CI, no test, no correction (`profile_q1_minus_q3_*.csv`).
+- **Data quality:** hidden-reference answers, `q1_hard` rate, centre-seat retest, descriptive correlations of Q2 with
+  Q1/Q3, duration, listening time, comprehension-quiz attempts, post-questionnaire, Mac volume (lab).
 
 ## Test with simulated data
 
 ```sh
 python analysis/simulate.py --out /tmp/sim
+# checks of the Q1-Q3 merge rule: --q3 same (expect "merge") or --q3 independent (expect "separate");
+# --constant 2 adds two listeners who answer 3 everywhere (their correlations are undefined and left out)
+python analysis/simulate.py --out /tmp/sim_same --q3 same --constant 2
 python analysis/run_analysis.py --sheet /tmp/sim/trials.csv /tmp/sim/sessions.csv --out /tmp/sim_out
 ```
 

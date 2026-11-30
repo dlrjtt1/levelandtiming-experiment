@@ -16,6 +16,9 @@ Everything that decides the result was fixed before data collection (project doc
 - linear mixed model (random intercept per listener) with likelihood-ratio tests per term, sum coding: supporting, not primary
 - cumulative link mixed model with the same terms (clmm.py): sensitivity analysis for treating the 1-5 answers as numbers
 - conditions in which Q1-Q3 all stay above the midpoint (lower 95 % CI bound > 3): exploratory description
+- Q1-Q3 merge rule (fixed 2026-11-30): median over listeners of r13 (Spearman Q1-Q3, 60 trials) >= median of r_retest
+  (smaller of the seat-C retest Spearman correlations of Q1 and Q3) -> the main tests are repeated on q13 = (q1 + q3) / 2;
+  exploratory: per-listener (Q1 contrast - Q3 contrast) for the ITDG pairs and H2, mean and 95 % CI
 Lab (in-person) and online data are analysed separately; lab is the main data set.
 """
 import argparse, os, sys
@@ -125,9 +128,9 @@ def holm(p):
     return adj
 
 
-def test_contrasts(t):
+def test_contrasts(t, items=ITEMS):
     rows = []
-    for item in ITEMS:
+    for item in items:
         for name, v in contrast_values(listener_means(t, item)).items():
             v = v.dropna(); n = len(v); mean = v.mean(); sd = v.std(ddof=1); se = sd / np.sqrt(n)
             tc = stats.t.ppf(0.975, n - 1)
@@ -145,7 +148,7 @@ def test_contrasts(t):
     df.loc[h1, "p_adj"] = holm(df.loc[h1, "p"]); df.loc[h1, "adjust"] = "Holm over Q1-Q3"
     st = df["contrast"].map(FAMILY) == "steps"
     df.loc[st, "p_adj"] = np.minimum(1, df.loc[st, "p"] * 4); df.loc[st, "adjust"] = "Bonferroni x4 (level steps)"
-    for item in ITEMS:
+    for item in items:
         m = (df["item"] == item) & (df["contrast"].map(FAMILY) == "itdg")
         df.loc[m, "p_adj"] = holm(df.loc[m, "p"]); df.loc[m, "adjust"] = "Holm over ITDG pairs"
     df.loc[df["contrast"].str.startswith("Exploratory"), "adjust"] = "exploratory"
@@ -230,6 +233,61 @@ def valid_conditions(t):
     return pd.DataFrame(rows)
 
 
+# ---------------------------------------------------------------- Q1-Q3 merge rule (fixed before data collection, 2026-11-30)
+def _spearman(a, b):
+    a, b = pd.Series(a).astype(float), pd.Series(b).astype(float)
+    ok = a.notna() & b.notna(); a, b = a[ok], b[ok]
+    if len(a) < 3 or a.nunique() < 2 or b.nunique() < 2:   # undefined (e.g. one answer only): NaN, left out of the median
+        return np.nan
+    return stats.spearmanr(a, b).statistic
+
+
+def merge_rule(t):
+    """Per listener: r13 = Spearman(Q1, Q3) over the 60 trials without hidden references; r_retest_q1/q3 = Spearman between
+    the two centre-seat repetitions (15 conditions, paired by file); r_retest = the smaller of the two.
+    Decision: median(r13) >= median(r_retest) -> "merge" (Q1 and Q3 cannot be told apart beyond measurement error: the main
+    tests are run once more on q13 = (q1 + q3) / 2, Q1/Q3 results stay), otherwise "separate"."""
+    d = t[t["hidden"] == 0]; rows = []
+    for pid, g in d.groupby("pid"):
+        r = dict(pid=pid, r13=_spearman(g["q1"], g["q3"]))
+        c = g[g["seat"] == "C"].pivot_table(index="file", columns="rep", values=["q1", "q3"])
+        for it in ("q1", "q3"):
+            r[f"r_retest_{it}"] = _spearman(c[(it, 1)], c[(it, 2)]) if (it, 1) in c and (it, 2) in c else np.nan
+        both = [x for x in (r["r_retest_q1"], r["r_retest_q3"]) if pd.notna(x)]
+        r["r_retest"] = min(both) if both else np.nan
+        rows.append(r)
+    df = pd.DataFrame(rows)
+    m13, mre = df["r13"].median(skipna=True), df["r_retest"].median(skipna=True)
+    decision = "merge" if (pd.notna(m13) and pd.notna(mre) and m13 >= mre) else "separate"
+    info = dict(median_r13=m13, n_r13=int(df["r13"].notna().sum()), median_r_retest=mre, n_r_retest=int(df["r_retest"].notna().sum()), decision=decision)
+    return df, info
+
+
+MAIN_TESTS = ["H1: mean(-6,-3) vs +6 dB", "-9 vs -6 dB (equivalence)", "-6 vs -3 dB", "-3 vs 0 dB", "0 vs +6 dB",
+              "ITDG 0 vs 20 ms", "ITDG 0 vs 40 ms", "ITDG 20 vs 40 ms", "H2: ITDG x seat (20-0 ms, side - centre)"]
+PROFILE = ["ITDG 0 vs 20 ms", "ITDG 0 vs 40 ms", "ITDG 20 vs 40 ms", "H2: ITDG x seat (20-0 ms, side - centre)"]
+
+
+def q13_tests(t):
+    t = t.copy(); t["q13"] = (t["q1"] + t["q3"]) / 2
+    r = test_contrasts(t, items={"q13": "Q13 (mean of Q1 and Q3)"})
+    r = r[r["contrast"].isin(MAIN_TESTS)].copy()
+    r.loc[r["contrast"].str.startswith("H1:"), "adjust"] = "none (one merged item)"
+    return r
+
+
+def profile_q1_minus_q3(t):
+    """Exploratory: do Q1 and Q3 respond to the conditions in the same way? Per listener, (contrast on Q1) - (contrast on Q3)
+    for the three ITDG pairs and H2; mean and 95 % CI only (no test, no correction)."""
+    c1, c3 = contrast_values(listener_means(t, "q1")), contrast_values(listener_means(t, "q3"))
+    rows = []
+    for name in PROFILE:
+        v = (c1[name] - c3[name]).dropna(); n = len(v); m = v.mean()
+        se = v.std(ddof=1) / np.sqrt(n) if n > 1 else np.nan; tc = stats.t.ppf(0.975, n - 1) if n > 1 else np.nan
+        rows.append(dict(contrast=name, n=n, q1_minus_q3=m, ci_low=m - tc * se, ci_high=m + tc * se, note="exploratory"))
+    return pd.DataFrame(rows)
+
+
 # ---------------------------------------------------------------- data quality
 def quality(t, s):
     q = {}
@@ -247,12 +305,13 @@ def quality(t, s):
                 rr.append(dict(pid=pid, item=it, mean_abs_diff=(a - b).abs().mean(), spearman=rho))
     rr = pd.DataFrame(rr)
     q["retest"] = rr.groupby("item")[["mean_abs_diff", "spearman"]].median().round(3) if len(rr) else pd.DataFrame()
-    sep = []
+    sep = []                                              # descriptive only; the Q1-Q3 decision is merge_rule()
     for pid, g in t[t["hidden"] == 0].groupby("pid"):
-        for a, b in (("q1", "q3"), ("q1", "q2"), ("q2", "q3")):
-            if g[a].nunique() > 1 and g[b].nunique() > 1:
-                sep.append(dict(pair=f"{a}-{b}", r=stats.spearmanr(g[a], g[b]).statistic))
-    q["separability"] = pd.DataFrame(sep).groupby("pair")["r"].describe()[["count", "25%", "50%", "75%"]].round(2) if sep else pd.DataFrame()
+        for a, b in (("q1", "q2"), ("q2", "q3")):
+            r = _spearman(g[a], g[b])
+            if pd.notna(r):
+                sep.append(dict(pair=f"{a}-{b}", r=r))
+    q["item_correlation_q2"] = pd.DataFrame(sep).groupby("pair")["r"].describe()[["count", "25%", "50%", "75%"]].round(2) if sep else pd.DataFrame()
     # from consent, not from page start: a session can be opened (language chosen) long before the participant arrives and then resumed
     t0 = s["consent_at"].fillna(s["started_at"]) if "consent_at" in s else s["started_at"]
     dur = (s["finished_at"] - t0).dt.total_seconds() / 60 if "finished_at" in s else pd.Series(dtype=float)
@@ -378,7 +437,13 @@ def analyse_set(t, label, out, tag):
         a, b = clmm_lrt(t, item); cl_rows.append(a); cl_info.append(b)
     cl = pd.concat(cl_rows); cl.to_csv(os.path.join(out, f"clmm_lrt_{tag}.csv"), index=False)
     vc = valid_conditions(t); vc.to_csv(os.path.join(out, f"valid_conditions_{tag}.csv"), index=False)
-    return res, lm, pd.DataFrame(lm_info), cl, pd.DataFrame(cl_info), vc
+    mr, mr_info = merge_rule(t); mr.to_csv(os.path.join(out, f"merge_rule_{tag}.csv"), index=False)
+    pd.DataFrame([mr_info]).to_csv(os.path.join(out, f"merge_decision_{tag}.csv"), index=False)
+    q13 = q13_tests(t) if mr_info["decision"] == "merge" else pd.DataFrame()
+    if len(q13):
+        q13.to_csv(os.path.join(out, f"contrasts_q13_{tag}.csv"), index=False)
+    prof = profile_q1_minus_q3(t); prof.to_csv(os.path.join(out, f"profile_q1_minus_q3_{tag}.csv"), index=False)
+    return res, lm, pd.DataFrame(lm_info), cl, pd.DataFrame(cl_info), vc, (mr, mr_info, q13, prof)
 
 
 def main():
@@ -407,16 +472,16 @@ def main():
         scr = screen(tm, sm_); scr.to_csv(os.path.join(a.out, f"screening_{mode}.csv"), index=False)
         kept = scr.loc[~scr["exclude"], "pid"]
         t_main = tm[tm["pid"].isin(kept)]
-        res, lm, info, cl, cl_info, vc = analyse_set(t_main, "after exclusions", a.out, f"{mode}_main")
-        res_all, lm_all, _, cl_all, _, _ = analyse_set(tm, "all listeners", a.out, f"{mode}_all")
+        res, lm, info, cl, cl_info, vc, mg = analyse_set(t_main, "after exclusions", a.out, f"{mode}_main")
+        res_all, lm_all, _, cl_all, _, _, mg_all = analyse_set(tm, "all listeners", a.out, f"{mode}_all")
         fig_means(t_main, os.path.join(a.out, f"fig_means_{mode}.png"), f"Pilot 2, {mode}: mean answers by seat, level ratio and ITDG (n = {t_main['pid'].nunique()})")
         fig_contrasts(res, os.path.join(a.out, f"fig_contrasts_{mode}.png"), f"Pilot 2, {mode}: planned contrasts (n = {t_main['pid'].nunique()})")
         q = quality(tm, sm_)
-        write_report(a.out, mode, simulated, log, s_all, scr, res, res_all, lm, lm_all, info, q, t_main, cl, cl_info, vc)
+        write_report(a.out, mode, simulated, log, s_all, scr, res, res_all, lm, lm_all, info, q, t_main, cl, cl_info, vc, mg, mg_all)
     print("done ->", a.out)
 
 
-def write_report(out, mode, simulated, log, s_all, scr, res, res_all, lm, lm_all, info, q, t_main, cl, cl_info, vc):
+def write_report(out, mode, simulated, log, s_all, scr, res, res_all, lm, lm_all, info, q, t_main, cl, cl_info, vc, mg, mg_all):
     L = []
     L.append(f"# 2차 파일럿 분석 결과 — {'대면(lab)' if mode == 'lab' else '온라인(online)'}")
     if simulated:
@@ -444,6 +509,25 @@ def write_report(out, mode, simulated, log, s_all, scr, res, res_all, lm, lm_all
     L[-1] = L[-1] % mode
     tab = t_main[t_main["hidden"] == 0].groupby(["seat", "itdg_ms", "level_ratio_db"])[list(ITEMS)].mean().round(2).reset_index()
     L.append("\n<details><summary>표로 보기 (좌석 × ITDG × 레벨비, 응답 평균)</summary>\n\n" + md_table(tab, 2) + "\n\n</details>")
+    L.append("\n### 2.1 Q1·Q3 통합 규칙 (데이터 수집 전 확정, 2026-11-30)")
+    L.append("참가자마다 r13 = 숨은 기준음을 뺀 60시행에서 Q1과 Q3의 Spearman 상관, r_retest = C석 1·2회차(15조건, 같은 파일끼리)의 Spearman 상관을 Q1과 Q3에서 각각 구해 작은 값. 상관이 정의되지 않는 지표(응답이 한 값뿐)는 중앙값에서 뺀다. **참가자 중앙값으로 median(r13) ≥ median(r_retest)이면 통합**: Q1과 Q3를 측정 오차 수준에서 구별할 수 없다고 보고 q13 = (q1 + q3) / 2로 주 검정(H1, 레벨 인접 단계, −9/−6 동등성, ITDG 쌍, H2)을 한 번 더 한다. Q1·Q3 개별 결과는 그대로 둔다. 아니면 분리.")
+    rows = []
+    for lab, (mr_, mi_, _, _) in (("주 분석(제외 후)", mg), ("전체 표본(제외 전)", mg_all)):
+        rows.append({"표본": lab, "median r13": mi_["median_r13"], "n (r13)": mi_["n_r13"], "median r_retest": mi_["median_r_retest"], "n (r_retest)": mi_["n_r_retest"], "판정": "통합(merge)" if mi_["decision"] == "merge" else "분리(separate)"})
+    L.append(md_table(pd.DataFrame(rows), 3))
+    mr, mi, q13, prof = mg
+    if mi["decision"] == "merge":
+        L.append("\n**요약:** 주 분석 표본에서 Q1·Q3의 문항 간 상관이 재검사 신뢰도 이상이므로, 두 문항을 측정 오차를 넘어 구별할 근거가 없다. q13 결과를 Q1·Q3 개별 결과와 함께 제시한다.")
+        sh = q13.copy(); sh["p_adj"] = sh["p_adj"].map(pstr); sh["p"] = sh["p"].map(pstr)
+        L.append("\n**q13 = (Q1 + Q3) / 2**\n\n" + md_table(sh[["contrast", "n", "mean_diff", "ci_low", "ci_high", "d_z", "p", "p_adj", "adjust"]], 2))
+    else:
+        L.append("\n**요약:** 주 분석 표본에서 Q1·Q3의 문항 간 상관이 재검사 신뢰도보다 낮으므로, 두 문항은 측정 오차를 넘어 서로 다른 정보를 담고 있다고 보고 따로 분석한다(q13 분석 없음).")
+    if mg_all[1]["decision"] != mi["decision"]:
+        L.append("\n제외 전 전체 표본에서는 판정이 다르다(위 표). 주 판정은 제외 후 표본을 따른다.")
+    L.append("\n참가자별 값: `merge_rule_%s_main.csv`." % mode)
+    L.append("\n### 2.2 Q1과 Q3의 조건 효과 모양 (탐색적)")
+    L.append("참가자마다 (Q1의 대비) − (Q3의 대비). 0에 가까우면 두 문항이 그 조건 변화에 같은 크기로 반응한 것이다. 평균과 95% CI만 보고하며 검정·다중성 보정은 하지 않는다.")
+    L.append(md_table(prof, 2))
     L.append("\n## 4. 민감도 분석: 제외 전 전체 표본")
     cmp_ = res[["item", "contrast", "mean_diff", "p_adj"]].merge(res_all[["item", "contrast", "mean_diff", "p_adj"]], on=["item", "contrast"], suffixes=("_main", "_all"))
     cmp_["p_adj_main"] = cmp_["p_adj_main"].map(pstr); cmp_["p_adj_all"] = cmp_["p_adj_all"].map(pstr)
@@ -475,7 +559,7 @@ def write_report(out, mode, simulated, log, s_all, scr, res, res_all, lm, lm_all
             L.append(f"\n**{k}**\n\n" + md_table(v.reset_index() if isinstance(v, pd.Series) else v.reset_index(), 3))
     L.append("\n- `post_hearing_problem` = yes는 기준 C로 주 분석에서 제외했다(2026-11-28, 데이터 수집 전 결정). \"모르겠다\"는 참여 조건 위반이 아니므로 포함했다.")
     L.append("- D(중복 참여): 사후 질문에서 이 실험(동작 확인 포함)에 전에 참여했다고 답한 세션. 코드가 세션마다 무작위라 자기 보고에 의존하며, 신고하지 않은 재참여는 걸러지지 않는다(2026-11-29, 데이터 수집 전 결정).")
-    L.append("- retest: C석 1·2회차 15조건의 평균 절대차와 Spearman 상관(참가자별 값의 중앙값). separability: 참가자 안에서 문항 간 Spearman 상관(높을수록 두 문항을 구분하지 못했다는 뜻).")
+    L.append("- retest: C석 1·2회차 15조건의 평균 절대차와 Spearman 상관(참가자별 값의 중앙값). item_correlation_q2: 참가자 안에서 Q2와 다른 문항의 Spearman 상관(기술 통계). Q1·Q3의 통합 여부는 2.1절의 규칙으로 판정한다.")
     L.append("\n## 7. 해석할 때 주의")
     L.append("- 결과는 BRAS CR3 시뮬레이션 BRIR, 한 곡(모차르트 아리아), 가정한 PA 위치, 범용 HRTF(KU100) 조건의 헤드폰 청취에 한정된다. 실제 홀 PA 조건에서 검증된 결과가 아니다.")
     L.append("- 측면석은 조건당 참가자 1응답이라 좌석 관련 효과의 정밀도는 참가자 수에 달려 있다.")
