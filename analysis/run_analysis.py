@@ -41,7 +41,7 @@ def clean(t, s, version, since=""):
     drop = pd.Series("", index=s.index)
     drop[s["debug"]] = "debug run"
     drop[(drop == "") & s["pid"].fillna("").str.upper().str.contains("TEST")] = "test participant code"
-    if since:   # sessions before the first day of the main experiment (function checks before ethics approval) are not data
+    if since:   # sessions before the first day of data collection (function checks of the site and procedure) are not data
         t0 = (s["consent_at"].fillna(s["started_at"]) if "consent_at" in s else s["started_at"])
         cut = pd.Timestamp(since, tz="Asia/Tokyo")
         drop[(drop == "") & (t0 < cut)] = f"before {since} (function check, not data)"
@@ -388,7 +388,7 @@ def main():
     g.add_argument("--json", nargs="+")
     ap.add_argument("--out", default="analysis_out")
     ap.add_argument("--version", default="pilot2-0.8", help="site version to analyse ('' = all)")
-    ap.add_argument("--since", default="", metavar="YYYY-MM-DD", help="first day of the main experiment (after ethics approval); "
+    ap.add_argument("--since", default="", metavar="YYYY-MM-DD", help="first day of data collection for the main experiment; "
                     "earlier sessions, i.e. function checks, are dropped. Participant codes are assigned and cannot be typed, so "
                     "test runs cannot be marked by their code: give this date for real data.")
     a = ap.parse_args()
@@ -397,7 +397,7 @@ def main():
     simulated = bool(s["simulated"].any())
     t_ok, s_all, log = clean(t, s, a.version, a.since)
     if not a.since and not simulated:
-        print("warning: --since not given; sessions from function checks before ethics approval are not dropped", file=sys.stderr)
+        print("warning: --since not given; function-check sessions from before data collection are not dropped", file=sys.stderr)
     s_all.to_csv(os.path.join(a.out, "sessions_all.csv"), index=False)
     for mode in ("lab", "online"):
         tm = t_ok[t_ok["mode"] == mode]

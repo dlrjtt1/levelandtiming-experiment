@@ -3,13 +3,13 @@
 Listening-experiment page for the second pilot (BRAS CR3 hall model, AuralPaths stimuli): effects of the time and level
 differences between the direct sound and the PA-reinforced sound on localisation, timbre and image stability, at three seats.
 
-Status (2026-11-29): the page (`web/`, version pilot2-0.8) works from start to end in online and lab mode; it is served at
+Status (2026-11-30): the page (`web/`, version pilot2-0.8) works from start to end in online and lab mode; it is served at
 https://dlrjtt1.github.io/levelandtiming-experiment/ (GitHub Pages) and the receiver (Google Apps Script, `gas/`, set-up in
 `gas/README.md`) is deployed and answers. Automated checks: smoke test and two lab stress tests (`tools/`). Seat pictures from
-Unreal Engine (MetaHuman performers, 3840×2160) are in `web/img/`. No participant data are collected before the ethics
-approval. The stimulus audio is in `web/audio/` (online set and HD600 lab set, FLAC; hosted with permission from
+Unreal Engine (MetaHuman performers, 3840×2160) are in `web/img/`. No ethics review is filed (decided 2026-11-30 with the supervisor:
+none of the 16 checklist items applies); runs before the first day of data collection are function checks only. The stimulus audio is in `web/audio/` (online set and HD600 lab set, FLAC; hosted with permission from
 Prof. Tapio Lokki, Aalto University, e-mail of 2026-11-27). Not in the repository: the source recordings (`mozart_mp3/`). To do before data collection:
-ethics approval (approval number in `web/config.js`), native check of the Japanese texts. Not made: local Rust
+native check of the Japanese texts, the 85 dB limit set on the lab equipment. Not made: local Rust
 server for the lab runs (`server/`, no longer needed: lab mode uses the same static page and receiver).
 
 Local preview: put the FLAC files in `web/audio/online/{main,practice}/`, then double-click `start_preview.command` (macOS; serves

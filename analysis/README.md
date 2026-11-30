@@ -13,8 +13,8 @@ pip install pandas scipy statsmodels matplotlib
 python analysis/run_analysis.py --sheet path/to/trials.csv path/to/sessions.csv --out path/to/out --since 2027-03-01
 ```
 
-`--since` is the first day of the main experiment (after ethics approval). Earlier sessions — function checks before
-approval — are dropped. Participant codes are assigned at random and cannot be typed (2026-11-29), so test runs can no
+`--since` is the first day of data collection for the main experiment. Earlier sessions — function checks of the
+site and procedure — are dropped. Participant codes are assigned at random and cannot be typed (2026-11-29), so test runs can no
 longer be marked with a `TEST` code: give this date whenever real data are analysed.
 
 Result files sent by e-mail (when a participant's transmission failed) can be read instead with
