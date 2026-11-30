@@ -1,7 +1,7 @@
 """Pilot-2 analysis: cleaning -> screening -> planned contrasts -> mixed model -> data quality -> figures and a report.
 
 usage:
-  python analysis/run_analysis.py --sheet trials.csv sessions.csv [--out out/] [--version pilot2-0.9]
+  python analysis/run_analysis.py --sheet trials.csv sessions.csv [--out out/] [--version pilot2-1.0]
   python analysis/run_analysis.py --json results/*.json [--out out/]
 
 Everything that decides the result was fixed before data collection (project docs 2026-11-25_pilot2_short_version,
@@ -387,7 +387,7 @@ def main():
     g.add_argument("--sheet", nargs=2, metavar=("TRIALS_CSV", "SESSIONS_CSV"))
     g.add_argument("--json", nargs="+")
     ap.add_argument("--out", default="analysis_out")
-    ap.add_argument("--version", default="pilot2-0.9", help="site version to analyse ('' = all)")
+    ap.add_argument("--version", default="pilot2-1.0", help="site version to analyse ('' = all)")
     ap.add_argument("--since", default="", metavar="YYYY-MM-DD", help="first day of data collection for the main experiment; "
                     "earlier sessions, i.e. function checks, are dropped. Participant codes are assigned and cannot be typed, so "
                     "test runs cannot be marked by their code: give this date for real data.")

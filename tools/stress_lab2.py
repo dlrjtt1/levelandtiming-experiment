@@ -441,11 +441,11 @@ def dies(pw):
 
 def corrupt(pw):
     cases = {"not json": "{oops", "null": "null", "number": "42", "empty object": "{}", "array": "[]",
-             "no idx/trials": json.dumps({"done": False, "session": {"debug": True, "version": "pilot2-0.9", "lang": "ja"}}),
-             "bad lang": json.dumps({"idx": 3, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-0.9", "lang": "xx", "seat_order": "LCR", "seed": 1}}),
-             "idx beyond end": json.dumps({"idx": 999, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-0.9", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}}),
-             "bad seat order": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-0.9", "lang": "ja", "seat_order": "XYZ", "seed": 1, "session_id": "ab"}}),
-             "trials not a list": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": "x", "session": {"debug": True, "version": "pilot2-0.9", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}})}
+             "no idx/trials": json.dumps({"done": False, "session": {"debug": True, "version": "pilot2-1.0", "lang": "ja"}}),
+             "bad lang": json.dumps({"idx": 3, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.0", "lang": "xx", "seat_order": "LCR", "seed": 1}}),
+             "idx beyond end": json.dumps({"idx": 999, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.0", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}}),
+             "bad seat order": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.0", "lang": "ja", "seat_order": "XYZ", "seed": 1, "session_id": "ab"}}),
+             "trials not a list": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": "x", "session": {"debug": True, "version": "pilot2-1.0", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}})}
     b, _ = browser(pw)
     for name, val in cases.items():
         ctx = b.new_context(); errs = []

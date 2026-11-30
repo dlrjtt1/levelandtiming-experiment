@@ -3,7 +3,7 @@
 Listening-experiment page for the second pilot (BRAS CR3 hall model, AuralPaths stimuli): effects of the time and level
 differences between the direct sound and the PA-reinforced sound on localisation, timbre and image stability, at three seats.
 
-Status (2026-11-30): the page (`web/`, version pilot2-0.9) works from start to end in online and lab mode; it is served at
+Status (2026-11-30): the page (`web/`, version pilot2-1.0) works from start to end in online and lab mode; it is served at
 https://dlrjtt1.github.io/levelandtiming-experiment/ (GitHub Pages) and the receiver (Google Apps Script, `gas/`, set-up in
 `gas/README.md`) is deployed and answers. Automated checks: smoke test and two lab stress tests (`tools/`). Seat pictures from
 Unreal Engine (MetaHuman performers, 3840×2160) are in `web/img/`. No ethics review is filed (decided 2026-11-30 with the supervisor:
