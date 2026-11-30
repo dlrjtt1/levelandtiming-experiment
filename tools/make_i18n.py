@@ -28,7 +28,7 @@ T = {
              "<li><b>결과 공표:</b> 학회 발표나 논문에 통계 처리한 형태로만 싣습니다. 개인이 특정되지 않습니다.</li>"
              "<li><b>동의 철회:</b> 참여 후에도 {deadline}까지 철회할 수 있습니다. 종료 화면에 나오는 참가자 코드를 적어 두었다가 아래 연락처로 알려 주십시오. 코드가 없으면 어떤 응답인지 찾을 수 없습니다.</li>"
              "<li><b>사례:</b> 대면으로 참여한 분께는 과자 등을 드립니다. 온라인 참여의 사례는 없습니다.</li>"
-             "<li><b>심사:</b> 이 연구는 도쿄예술대학 연구윤리심사의 승인을 받았습니다(승인 번호 {approval}).</li></ul>"
+             "</ul>"
              "<p><b>문의처</b><br>{experimenter}<br>(연구 책임자: {pi})</p>",
              "<p><b>参加への同意</b></p><ul>"
              "<li><b>研究の名称：</b>コンサートホールの拡声条件における直接音とPA補強音の時間差とレベル比が定位感に及ぼす影響</li><li><b>内容：</b>音ごとに、歌声が歌手の位置から聞こえるかどうか、声の音色の自然さ、音像の安定性を5段階で評価していただきます。一部の音は繰り返し提示されます。最後に、簡単な質問にもお答えください。</li>"
@@ -40,7 +40,7 @@ T = {
              "<li><b>結果の公表：</b>学会発表や論文において、統計処理した形でのみ公表します。個人が特定されることはありません。</li>"
              "<li><b>同意の撤回：</b>参加後も、{deadline}までは同意を撤回できます。終了画面に表示される参加者コードを控え、下記の連絡先にお知らせください。コードがない場合はご本人の回答を特定できないため、撤回の手続きができません。</li>"
              "<li><b>謝礼：</b>対面で参加された方には、謝礼として菓子等をお渡しします。オンラインでの参加には謝礼はありません。</li>"
-             "<li><b>審査：</b>本研究は、東京藝術大学研究倫理審査会の承認を得て実施しています（承認番号 {approval}）。</li></ul>"
+             "</ul>"
              "<p><b>問い合わせ先</b><br>{experimenter}<br>（研究責任者：{pi}）</p>",
              "<p><b>Consent</b></p><ul>"
              "<li><b>Study title:</b> Effects of the time difference and level ratio between direct sound and PA reinforcement on localization in concert-hall sound reinforcement</li><li><b>What you will do:</b> For each sound, you rate whether the singing voice seems to come from the singer's position, the naturalness of its timbre, and the stability of the sound image on a 5-point scale. Some sounds are presented more than once. At the end, please answer a few short questions.</li>"
@@ -52,7 +52,7 @@ T = {
              "<li><b>Publication:</b> results appear in presentations and papers in statistical form only. You cannot be identified.</li>"
              "<li><b>Withdrawing consent:</b> you can withdraw until {deadline}. Note the participant code shown on the last screen and send it to the contact below. Without the code your answers cannot be found.</li>"
              "<li><b>Thanks:</b> people who take part in person receive snacks or similar. There is no reward for taking part online.</li>"
-             "<li><b>Review:</b> this study has been approved by the research ethics review of Tokyo University of the Arts (approval number {approval}).</li></ul>"
+             "</ul>"
              "<p><b>Contact</b><br>{experimenter}<br>(Principal investigator: {pi})</p>"),
  "consentAge": ("만 18세 이상이며, 위의 '참여할 수 있는 분' 조건을 충족합니다.", "18歳以上で、上記の「参加できる方」の条件を満たしています。", "I am 18 or older and meet the conditions under \"Who can take part\" above."),
  "consentCheck": ("위 내용을 읽고 이해했으며, 이 연구에 참여하는 데 동의합니다.", "上記の説明を読み、理解したうえで、本研究に参加することに同意します。", "I have read and understood the above, and I agree to take part in this study."),
