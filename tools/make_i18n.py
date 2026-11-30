@@ -27,7 +27,7 @@ T = {
              "<li><b>데이터 취급:</b> 응답은 실시자가 관리하는 클라우드 표(Google 스프레드시트)에 저장되며 이 연구 목적으로만 사용합니다. 학교 규정에 따라 10년간 보관한 뒤 삭제합니다.</li>"
              "<li><b>결과 공표:</b> 학회 발표나 논문에 통계 처리한 형태로만 싣습니다. 개인이 특정되지 않습니다.</li>"
              "<li><b>동의 철회:</b> 참여 후에도 {deadline}까지 철회할 수 있습니다. 종료 화면에 나오는 참가자 코드를 적어 두었다가 아래 연락처로 알려 주십시오. 코드가 없으면 어떤 응답인지 찾을 수 없습니다.</li>"
-             "<li><b>사례:</b> 대면으로 참여한 분께는 과자 등을 드립니다. 온라인 참여의 사례는 없습니다.</li>"
+             "<li><b>사례:</b> 대면으로 참여한 분께는 과자 등을 드립니다. 온라인으로 참여한 분도 참여 후 연락해 주시면 과자 등을 드립니다. 이때 참가자 코드는 묻지 않습니다.</li>"
              "</ul>"
              "<p><b>문의처</b><br>{experimenter}<br>(지도교원: {pi})</p>",
              "<p><b>参加への同意</b></p><ul>"
@@ -39,7 +39,7 @@ T = {
              "<li><b>データの扱い：</b>回答は実施者が管理するクラウド上の表（Googleスプレッドシート）に保存し、本研究の目的以外には使用しません。本学の規則に従い10年間保管したのち削除します。</li>"
              "<li><b>結果の公表：</b>学会発表や論文において、統計処理した形でのみ公表します。個人が特定されることはありません。</li>"
              "<li><b>同意の撤回：</b>参加後も、{deadline}までは同意を撤回できます。終了画面に表示される参加者コードを控え、下記の連絡先にお知らせください。コードがない場合はご本人の回答を特定できないため、撤回の手続きができません。</li>"
-             "<li><b>謝礼：</b>対面で参加された方には、謝礼として菓子等をお渡しします。オンラインでの参加には謝礼はありません。</li>"
+             "<li><b>謝礼：</b>対面で参加された方には、謝礼として菓子等をお渡しします。オンラインで参加された方も、参加後にご連絡いただければ、同じく菓子等をお渡しします。その際、参加者コードはお聞きしません。</li>"
              "</ul>"
              "<p><b>問い合わせ先</b><br>{experimenter}<br>（指導教員：{pi}）</p>",
              "<p><b>Consent</b></p><ul>"
@@ -51,7 +51,7 @@ T = {
              "<li><b>Data handling:</b> answers are stored in a cloud table (Google Sheets) managed by the experimenter and used for this research only. They are kept for 10 years under university rules and then deleted.</li>"
              "<li><b>Publication:</b> results appear in presentations and papers in statistical form only. You cannot be identified.</li>"
              "<li><b>Withdrawing consent:</b> you can withdraw until {deadline}. Note the participant code shown on the last screen and send it to the contact below. Without the code your answers cannot be found.</li>"
-             "<li><b>Thanks:</b> people who take part in person receive snacks or similar. There is no reward for taking part online.</li>"
+             "<li><b>Thanks:</b> people who take part in person receive snacks or similar. If you take part online, contact the researcher afterwards and you will receive the same. You will not be asked for your participant code.</li>"
              "</ul>"
              "<p><b>Contact</b><br>{experimenter}<br>(Supervisor: {pi})</p>"),
  "consentAge": ("만 18세 이상이며, 위의 '참여할 수 있는 분' 조건을 충족합니다.", "18歳以上で、上記の「参加できる方」の条件を満たしています。", "I am 18 or older and meet the conditions under \"Who can take part\" above."),
