@@ -69,7 +69,7 @@ def session(pid, mode, order, rng, t0, random_responder=False, debug=False, fini
         rows.append(dict(session_id=sid, index=tr["index"], block=tr["block"], seat=tr["seat"], rep=tr["rep"], n=tr["n"], file=tr["file"], hidden=tr["hidden"],
                          itdg_ms=tr["itdg_ms"], level_ratio_db=tr["level_ratio_db"], q1=a["q1"], q1_hard=int(rng.random() < 0.08), q2=a["q2"], q3=a["q3"],
                          plays=1 + int(rng.random() < 0.1), listen_s=round(listen, 2), rt_s=round(rt, 2), at=now.isoformat().replace("+00:00", "Z")))
-    s = dict(session_id=sid, pid=pid, mode=mode, lang="ja", version="pilot2-0.8", debug=debug, simulated=True, seat_order=order, seat_order_source="server",
+    s = dict(session_id=sid, pid=pid, mode=mode, lang="ja", version="pilot2-0.9", debug=debug, simulated=True, seat_order=order, seat_order_source="server",
              started_at=t0.isoformat().replace("+00:00", "Z"), quiz_attempts=int(1 + (rng.random() < 0.3)))
     if mode == "lab":
         v = int(rng.integers(40, 75)); s.update(volume_setting=f"mac {v}", volume_system=v, volume_system_end=v if rng.random() > 0.05 else v + 6)
