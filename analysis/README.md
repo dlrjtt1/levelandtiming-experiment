@@ -31,7 +31,7 @@ Output per mode (lab = main data, online = secondary, analysed separately):
 | `lmm_lrt_lab_main.csv`, `lmm_lrt_lab_all.csv` | mixed-model likelihood-ratio tests |
 | `clmm_lrt_lab_main.csv`, `clmm_lrt_lab_all.csv` | the same tests in a cumulative link mixed model (ordinal answers) |
 | `valid_conditions_lab_main.csv` | per condition: Q1–Q3 means and lower 95 % CI bounds, and whether all three are above 3 |
-| `screening_lab.csv` | criteria A and B per participant |
+| `screening_lab.csv`, `screening_online.csv` | criteria A–E per participant (incl. `screen`, `screen_short_side`, `exclude_E`) |
 | `sessions_all.csv` | every session received, with the reason it was dropped (debug, test code, incomplete, repeat) |
 
 ## What it does (fixed in advance)
@@ -40,7 +40,11 @@ Output per mode (lab = main data, online = secondary, analysed separately):
   and a second session of the same participant code; removes re-sent duplicate trials.
 - **Exclusion:** criteria A (hidden reference, Q2 ≤ 2 in 2 of 4), B (centre-seat retest mean |difference| ≥ 1.6), same rule as
   `tools/screening.py`, and C (eligibility: "yes" to the post-question on hearing problems; "don't know" is kept; decided
-  2026-11-28 before any data). Every analysis is reported with and without the excluded listeners.
+  2026-11-28 before any data), D (repeat participation: "yes" to the post-question on taking part before; decided
+  2026-11-29) and E (online device: online sessions whose recorded `screen` ("WxH", CSS px) has a shorter side < 600 px,
+  i.e. a phone held upright or sideways; online is taken on computers only; lab sessions are not checked; an empty or
+  unreadable value is not excluded and only counted in the report; decided 2026-12-01 before any data). Every analysis is
+  reported with and without the excluded listeners.
 - **Primary tests:** each listener's contrast of mean answers, one-sample t over listeners (as in `tools/power_sim.py`),
   effect in answer points with 95 % CI and d_z.
   - H1: mean(−6, −3 dB) vs +6 dB, Holm over Q1–Q3
