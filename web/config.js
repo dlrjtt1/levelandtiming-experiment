@@ -7,7 +7,7 @@ window.P2_CONFIG = {
   repetitions: { L: 1, C: 2, R: 1 },   // centre seat twice (retest reliability), side seats once -> 64 trials (incl. 4 hidden references)
   seatOrders: ["LCR", "LRC", "CLR", "CRL", "RLC", "RCL"],
   ethics: {                 // shown on the consent screen; fill in before data collection (empty = "[TBD]" on screen)
-    experimenter: "柳 東均 (You Dong-Gyun), Tokyo University of the Arts — s2525615@geidai.jp",       // the only contact address shown, e.g. "柳 東均（東京藝術大学 研究生） name@example.com"
+    experimenter: "柳 東均 (You Dong-Gyun), Tokyo University of the Arts — s2525615@geidai.jp / 080-7405-6860",       // the only contact address shown, e.g. "柳 東均（東京藝術大学 研究生） name@example.com"
     pi: "亀川 徹 (Toru Kamekawa)",                 // supervisor (指導教員): name only, no e-mail (questions go to the experimenter)
     deadline: "2027-06-30"            // last day to withdraw consent, e.g. "2027年3月31日"
   },
