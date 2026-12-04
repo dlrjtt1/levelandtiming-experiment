@@ -14,3 +14,7 @@ Seat pictures: `cr3_quality.py 4`, then `cr3_shot.py seat_X 784 <y> 123 180 0 94
 The BRAS photo is rolled by about 1 degree (header edge fit, `hall.PANO_ROLL`). `hall.pano_level()` writes `pano12k_level.jpg`, which
 `bake_hall.py` and `shell_fix.py` now use. After `python render/bake_hall.py 4096` copy `ue/T_CR3_hall_*.png` and `ue/T_CR3_stagefloor.png`
 next to the scripts and run `sh run.sh <id> cr3_reimport_tex.py` (textures only; meshes and UVs are unchanged), then `cr3_shellfix.py`.
+
+## Larger PA cabinets (2026-12-04)
+`Blender -b --python render/export_pa_ue.py -- 1.5` writes `ue/CR3_PA_v2.fbx` (cabinets 1.5 times, 0.45 × 0.45 × 0.72 m; centre, stands, colour as before);
+copy it next to the scripts and run `sh run.sh <id> cr3_reimport_pa.py` (replaces the mesh of actor `PA_Loudspeakers`, actor scale set to 1). Then retake the seat pictures as above.

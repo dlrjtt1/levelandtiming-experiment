@@ -65,6 +65,10 @@ Rendered offline with Blender (Cycles, `pip install bpy`), because the camera ne
   into 8 hall textures (4096 px, about 150 px/m where the listeners look) and exports the hall, stage floor and parquet as FBX;
   `python render/export_ue.py` exports chairs, PA, stage props, instruments, seat cameras, performer markers and `layout_ue.csv`;
   `render/check_ue_export.py` re-imports everything and renders `ref_seat_*.png`. Work steps in UE: `render/ue/README_UE.md`. 2560 x 1440, 128 samples: about 15-20 min per seat on 2 CPU cores.
+- PA loudspeakers (2026-12-04, supervisor's comment: too small and dark to notice): cabinets drawn 1.5 times the assumed size
+  (0.45 × 0.45 × 0.72 m instead of 0.30 × 0.30 × 0.48 m); cabinet centre (`scene.json` `pa`), stands and colour unchanged, stimuli unchanged.
+  `Blender -b --python render/export_pa_ue.py -- 1.5` writes `ue/CR3_PA_v2.fbx` (not in the repository), `render/ue/scripts/cr3_reimport_pa.py`
+  swaps the mesh in UE; the three seat pictures were then taken again with the same settings (quality 4, 3840 × 2160, 94°).
 
 ## Sources and licences of the material
 Hall model, hall photograph and loudspeaker directivity: BRAS (Aspöck et al. 2020, doi:10.14279/depositonce-6726.3, CC BY-SA 4.0;

@@ -10,10 +10,10 @@ One command from the raw results to the report, with the decisions fixed before 
 
 ```sh
 pip install pandas scipy statsmodels matplotlib
-python analysis/run_analysis.py --sheet path/to/trials.csv path/to/sessions.csv --out path/to/out --since 2027-03-01
+python analysis/run_analysis.py --sheet path/to/trials.csv path/to/sessions.csv --out path/to/out --since 2026-12-14
 ```
 
-`--since` is the first day of data collection for the main experiment. Earlier sessions — function checks of the
+`--since` is the first day of data collection for the main experiment (2026-12-14; moved from 2026-12-07 on 2026-12-04). Earlier sessions — function checks of the
 site and procedure — are dropped. Participant codes are assigned at random and cannot be typed (2026-11-29), so test runs can no
 longer be marked with a `TEST` code: give this date whenever real data are analysed.
 
