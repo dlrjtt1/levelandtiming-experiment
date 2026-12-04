@@ -33,6 +33,28 @@ Output per mode (lab = main data, online = secondary, analysed separately):
 | `valid_conditions_lab_main.csv` | per condition: Q1–Q3 means and lower 95 % CI bounds, and whether all three are above 3 |
 | `screening_lab.csv`, `screening_online.csv` | criteria A–E per participant (incl. `screen`, `screen_short_side`, `exclude_E`) |
 | `q2_reasons_lab.csv`, `q2_reasons_online.csv` | every written reason for Q2 = 1 or 2 (column `q2_reason`, site v0.4), all listeners, as written; for the later classification (comb filter coloration, post-echoes, …); not used in any test |
+
+### Q2 reasons: coding (`q2_reasons.py`, rule fixed for the OSF pre-registration, 2026-12-04)
+
+Reasons written for Q2 = 1 or 2 are coded with the fixed list in `q2_codes.py` (SAQI attributes with their circumscriptions,
+Lindau et al. 2014, doi:10.3813/AAA.918778, plus Other and Not codable; several codes per reason allowed). Sessions are those of
+the main analysis (same `load.py`, `clean()` and exclusions A–E; `--all-listeners` adds the excluded listeners).
+
+```sh
+python analysis/q2_reasons.py export --sheet trials.csv sessions.csv --since 2026-12-14 --seed 20261214 --out q2c
+#  coder1.csv  all reasons, random order, neutral ids R001…: id, reason, one column per code (fill 0/1) -> experimenter
+#  coder2.csv  random 20 % (at least 30; all if fewer than 30), own order, same format -> colleague who did not take part
+#  coding_guide.txt  code list and definitions for both coders
+#  key.csv     id -> session, trial, seat, ITDG, level ratio, score, language: NOT for the coders
+#  export_info.json  seed, settings, counts (the same seed gives the same files)
+python analysis/q2_reasons.py agree q2c/coder1_done.csv q2c/coder2_done.csv --out q2c
+#  agreement.csv: per code n, both 1, only coder 1, only coder 2, percent agreement, Cohen's kappa (present/absent),
+#  interpret (kappa >= 0.60; undefined kappa = not interpreted); disagreements.csv: id, code, both codes
+python analysis/q2_reasons.py tally q2c/coder1_done.csv q2c/key.csv --agreement q2c/agreement.csv --out q2c
+#  tally_<mode>.csv, tally.md: counts of each code per seat x ITDG x level ratio (hidden references apart); † = kappa < 0.60
+```
+The experimenter's codes are final; the tables are counts only, no tests. Coding sheets must hold 0, 1 or blank; blanks in a
+partly coded row count as 0, a row with no code at all is left out of `agree` and stops `tally`.
 | `sessions_all.csv` | every session received, with the reason it was dropped (debug, test code, incomplete, repeat) |
 
 ## What it does (fixed in advance)
