@@ -183,7 +183,7 @@ For example, if the singing came **clearly from a loudspeaker**, rate Question 1
 (화면에는 숫자 1~5를 원형 버튼으로 두고, 1의 문구는 버튼 왼쪽, 5의 문구는 오른쪽에 둔다. 2·3·4에는 문구 없음. '최저/최고' 표지와 평면도(미니맵)는 쓰지 않는다. 사후 질문 1·3도 같은 방식)
 
 ### 문항 정의의 근거와 변경 이력 (v0.3)
-- 대응하는 SAQI 속성(Lindau et al., 2014, doi:10.3813/AAA.918778): 질문 1 = Horizontal direction(기준 위치 대비 이동), 질문 2 = Naturalness(기준음 대비), 질문 3 = Spatial disintegration + Localizability. SAQI는 기준음 대비 평정을 원칙으로 하며 기준음은 명시 제시 또는 기억 속 기준을 허용한다.
+- 대응하는 SAQI 속성(Lindau et al., 2014, doi:10.3813/AAA.918778): 질문 1 = Horizontal direction(기준 위치 대비 이동), 질문 2 = Comb filter coloration·Post-echoes(+ Naturalness, 기준음 대비), 질문 3 = Ghost source + Localizability. SAQI는 기준음 대비 평정을 원칙으로 하며 기준음은 명시 제시 또는 기억 속 기준을 허용한다.
 - 1차 파일럿 Q1(음상정위 방향의 명확함)에서 정의를 바꿨다: 질문 1은 가수–스피커 사이 위치, 명확함(갈라짐·번짐)은 질문 3으로 분리. 1차 Q1과 직접 비교하지 않는다.
 - 질문 3에서 "움직임"을 뺐다(대응하는 SAQI 속성을 확인하지 못함). 움직임은 사후 질문 2(불안정했을 때 어떻게 들렸나)에서만 묻는다.
 - 질문 1의 3은 "가수와 스피커 중간"이다. 판단 불가는 `q1_hard`로 따로 기록한다.
