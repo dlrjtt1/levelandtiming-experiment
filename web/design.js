@@ -10,6 +10,7 @@
     const r = rng(seed), repOf = (seat) => { const v = opt.repetitions; return (v && typeof v === "object" ? v[seat] : v) || 1; }, limit = opt.trialsPerRep || 0, steps = [];
     const add = (s) => steps.push(s);
     add({ type: "consent" });
+    add({ type: "rules" });    // both modes: the same rules for everyone (2026-12-04)
     if (opt.mode === "online") add({ type: "headphones" });
     add({ type: "lrcheck" });
     add({ type: "volume" });   // both modes: each listener sets a comfortable level, then keeps it

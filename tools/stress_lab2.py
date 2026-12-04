@@ -142,6 +142,7 @@ def step_type(p):
 def consent(p, pid=None):
     p.wait_for_selector("#ok"); p.check("#ok"); p.check("#age")
     p.click("#go")   # the code is assigned and read-only; the pid argument only labels the scenario
+    p.wait_for_selector("#rok"); p.check("#rok"); p.click("#go")
 
 
 def lr_check(p):

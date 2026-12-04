@@ -20,7 +20,7 @@
   let bg = null;
   const seatPic = (seat) => `img/seat_${seat}.jpg`;
   // Card screens: blurred hall behind a dark card, with the stage of the session on top.
-  const STAGE = { consent: 0, headphones: 0, lrcheck: 0, volume: 0, instructions: 1, quiz: 1, practiceIntro: 2, practiceEnd: 2, seat: 3, trial: 3, break: 3, post: 4, end: 4 };
+  const STAGE = { consent: 0, rules: 0, headphones: 0, lrcheck: 0, volume: 0, instructions: 1, quiz: 1, practiceIntro: 2, practiceEnd: 2, seat: 3, trial: 3, break: 3, post: 4, end: 4 };
   const WIDE = { instructions: 1, quiz: 1, post: 1 };
   function stageBar() {
     const st = S && steps && steps[S.idx]; if (!st || !T.stage0) return "";
@@ -181,6 +181,12 @@
       const upd = () => { $("#go").disabled = !($("#age").checked && $("#ok").checked); };
       $("#age").onchange = upd; $("#ok").onchange = upd;
       $("#go").onclick = () => { if (!$("#age").checked || !$("#ok").checked) return upd(); S.session.pid = pid; S.session.consent_at = now(); S.session.age18 = true; next(); };
+    },
+    rules() {   // what every participant has to keep to, same text online and in the lab; ticked before going on
+      show(`<h1>${t("rulesH")}</h1>${t("rules")}<label class="check"><input type="checkbox" id="rok"><span>${t("rulesCheck")}</span></label>
+        <div class="row"><button id="go" disabled>${t("next")}</button></div>`);
+      $("#rok").onchange = () => { $("#go").disabled = !$("#rok").checked; };
+      $("#go").onclick = () => { if (!$("#rok").checked) return; S.session.rules_at = now(); next(); };
     },
     headphones() {
       show(`<h1>${t("hpH")}</h1>${t("hp")}<p><label>${t("hpModel")}<br><input type="text" id="hp" maxlength="80"></label></p>

@@ -61,10 +61,33 @@ T = {
              "Hall model and photograph: BRAS (Aspöck et al., 2020, CC BY-SA 4.0); lower side walls, seats and performers reconstructed. Music: Aalto anechoic recordings (Pätynen, Pulkki & Lokki, 2008). Characters: MetaHuman (Epic Games)."),
  "pid": ("참가자 코드", "参加者コード", "Participant code"),
 
+ "rulesH": ("지켜 주실 것", "お守りいただきたいこと", "Rules for taking part"),
+ "rules": ("<p>모든 참가자가 같은 방식으로 참여하도록, 아래 내용을 끝까지 지켜 주십시오.</p><ol>"
+           "<li>조용한 곳에서 <b>혼자</b> 참여하십시오. 다른 사람과 상의하지 마십시오.</li>"
+           "<li><b>유선 헤드폰</b>을 쓰고, 소리를 듣고 평가하는 동안에는 벗지 마십시오. 벗을 수 있는 것은 자리와 자리 사이의 휴식 화면에서뿐입니다. 다시 쓸 때는 좌우를 확인하십시오.</li>"
+           "<li>음량은 '음량 맞추기' 화면에서 한 번만 맞추고, 그 뒤에는 <b>바꾸지 마십시오.</b></li>"
+           "<li>휴대폰과 컴퓨터의 알림, 소리가 나는 다른 프로그램을 모두 끄십시오.</li>"
+           "<li>약 30분 동안 <b>중간에 멈추지 말고 한 번에</b> 끝내십시오. 쉴 수 있는 것은 자리와 자리 사이의 휴식 화면에서뿐이며, 휴식은 1분 정도입니다.</li>"
+           "<li>질문 1은 <b>방향</b>, 질문 2는 <b>음색</b>(소리의 크기는 넣지 않음), 질문 3은 <b>한 점에 모였는지</b>를 판단합니다. 자세한 설명은 뒤에 나옵니다.</li></ol>",
+           "<p>すべての参加者が同じ方法で参加できるよう、以下の内容を最後までお守りください。</p><ol>"
+           "<li>静かな場所で、<b>一人で</b>参加してください。他の人と相談しないでください。</li>"
+           "<li><b>有線のヘッドホン</b>を使用し、音を聞いて評価している間は外さないでください。外してよいのは、席と席の間の休憩画面だけです。付け直すときは左右を確認してください。</li>"
+           "<li>音量は「音量の調整」の画面で一度だけ調整し、その後は<b>変えないでください。</b></li>"
+           "<li>スマートフォンとコンピューターの通知、および音の出るほかのアプリはすべてオフにしてください。</li>"
+           "<li>約30分間、<b>途中で中断せず、一度で</b>最後まで行ってください。休憩できるのは席と席の間の休憩画面だけで、休憩は1分程度です。</li>"
+           "<li>質問1は<b>方向</b>、質問2は<b>音色</b>（音の大きさは含めません）、質問3は<b>一点にまとまっていたか</b>を判断します。詳しい説明はこのあとにあります。</li></ol>",
+           "<p>So that everyone takes part in the same way, please keep to the following until the end.</p><ol>"
+           "<li>Take part <b>alone</b>, in a quiet place. Do not discuss your answers with anyone.</li>"
+           "<li>Use <b>wired headphones</b> and keep them on while you listen and rate. You may take them off only on the break screens between seats; check left and right when you put them back on.</li>"
+           "<li>Set the volume once, on the volume screen, and <b>do not change it</b> afterwards.</li>"
+           "<li>Turn off notifications on your phone and computer, and close any other program that makes sound.</li>"
+           "<li>Do the whole session (about 30 minutes) <b>in one go, without stopping</b>. You can rest only on the break screens between seats, for about one minute.</li>"
+           "<li>Question 1 is about <b>direction</b>, Question 2 about <b>timbre</b> (not loudness), and Question 3 about <b>whether the sound was gathered at one point</b>. The details follow later.</li></ol>"),
+ "rulesCheck": ("위 내용을 모두 읽었으며, 그대로 지키겠습니다.", "上記の内容をすべて読み、そのとおりに守ります。", "I have read all of the above and will keep to it."),
  "hpH": ("헤드폰 안내", "ヘッドホンについて", "Headphones"),
- "hp": ("<ul><li><b>유선 헤드폰만</b> 사용해 주십시오. 무선 이어폰·헤드폰(블루투스)은 사용할 수 없습니다.</li><li>공간 음향(Spatial Audio), 음향 효과, 이퀄라이저(EQ), 노이즈 캔슬링 기능은 모두 꺼 주십시오.</li><li>조용한 곳에서 참여해 주십시오.</li></ul>",
-        "<ul><li><b>有線のヘッドホンのみ</b>を使用してください。ワイヤレス（Bluetooth）のイヤホン・ヘッドホンは使用できません。</li><li>空間オーディオ、音響効果、イコライザー（EQ）、ノイズキャンセリングの機能はすべてオフにしてください。</li><li>静かな場所で参加してください。</li></ul>",
-        "<ul><li>Please use <b>wired headphones only</b>. Wireless (Bluetooth) earphones or headphones cannot be used.</li><li>Turn off spatial audio, sound effects, equaliser (EQ) and noise cancelling.</li><li>Please take part in a quiet place.</li></ul>"),
+ "hp": ("<ul><li><b>유선 헤드폰만</b> 사용해 주십시오. 무선 이어폰·헤드폰(블루투스)은 사용할 수 없습니다.</li><li>공간 음향(Spatial Audio), 음향 효과, 이퀄라이저(EQ), 노이즈 캔슬링 기능은 모두 꺼 주십시오.</li></ul>",
+        "<ul><li><b>有線のヘッドホンのみ</b>を使用してください。ワイヤレス（Bluetooth）のイヤホン・ヘッドホンは使用できません。</li><li>空間オーディオ、音響効果、イコライザー（EQ）、ノイズキャンセリングの機能はすべてオフにしてください。</li></ul>",
+        "<ul><li>Please use <b>wired headphones only</b>. Wireless (Bluetooth) earphones or headphones cannot be used.</li><li>Turn off spatial audio, sound effects, equaliser (EQ) and noise cancelling.</li></ul>"),
  "hpModel": ("사용하는 헤드폰의 제조사와 모델명", "使用するヘッドホンのメーカーと型番", "Headphone make and model"),
  "hpCheck": ("유선 헤드폰을 사용하고 있으며, 위의 기능을 모두 껐습니다.", "有線ヘッドホンを使用しており、上記の機能をすべてオフにしました。", "I am using wired headphones and have turned off all of the functions above."),
 
@@ -75,9 +98,9 @@ T = {
  "lrOk": ("확인되었습니다.", "確認できました。", "Confirmed."),
 
  "volH": ("음량 맞추기", "音量の調整", "Volume setting"),
- "vol": ("<p>이제부터 들을 소리 가운데 가장 큰 소리와 거의 같은 크기의 음악이 반복해서 재생됩니다.</p><p>먼저 음량을 작게 한 뒤 조금씩 올려, <b>충분히 크지만 불편하지 않은 크기</b>가 되도록 컴퓨터(또는 헤드폰)의 볼륨을 맞춰 주십시오.</p><p>맞춘 뒤에는 실험이 끝날 때까지 <b>볼륨을 바꾸지 마십시오.</b> 실험 중 소리의 크기가 조건마다 달라지는 것은 의도된 것입니다.</p>",
-         "<p>実験で使う音のうち、最も大きい音とほぼ同じ大きさの音楽が繰り返し再生されます。</p><p>まず音量を小さめにしてから少しずつ上げ、<b>十分に大きく、かつ不快ではない大きさ</b>になるように、コンピューター（またはヘッドホン）の音量を調整してください。</p><p>調整した後は、実験が終わるまで<b>音量を変えないでください。</b>なお、実験中は条件によって音の大きさが変わることがありますが、これは意図したものです。</p>",
-         "<p>Music about as loud as the loudest sound in this experiment will play repeatedly.</p><p>Start with the volume low and raise it gradually. Adjust the volume of your computer (or headphones) so that it is <b>clearly loud but not uncomfortable</b>.</p><p>After that, <b>do not change the volume</b> until the end of the experiment. Differences in loudness between sounds during the experiment are intended.</p>"),
+ "vol": ("<p>이제부터 들을 소리 가운데 가장 큰 소리와 거의 같은 크기의 음악이 반복해서 재생됩니다.</p><p>먼저 음량을 작게 한 뒤 조금씩 올려, <b>가수의 목소리와 반주가 모두 분명하게 들리고, 30분 동안 들어도 불편하지 않은 크기</b>가 되도록 컴퓨터(또는 헤드폰)의 볼륨을 맞춰 주십시오.</p><p>맞춘 뒤에는 실험이 끝날 때까지 <b>볼륨을 바꾸지 마십시오.</b> 실험 중 소리의 크기가 조건마다 달라지는 것은 의도된 것입니다.</p>",
+         "<p>実験で使う音のうち、最も大きい音とほぼ同じ大きさの音楽が繰り返し再生されます。</p><p>まず音量を小さめにしてから少しずつ上げ、<b>歌手の声と伴奏の両方がはっきり聞こえ、30分間聞き続けても不快ではない大きさ</b>になるように、コンピューター（またはヘッドホン）の音量を調整してください。</p><p>調整した後は、実験が終わるまで<b>音量を変えないでください。</b>なお、実験中は条件によって音の大きさが変わることがありますが、これは意図したものです。</p>",
+         "<p>Music about as loud as the loudest sound in this experiment will play repeatedly.</p><p>Start with the volume low and raise it gradually. Adjust the volume of your computer (or headphones) so that <b>both the singer's voice and the accompaniment are clearly audible and the level stays comfortable for 30 minutes</b>.</p><p>After that, <b>do not change the volume</b> until the end of the experiment. Differences in loudness between sounds during the experiment are intended.</p>"),
  "volDone": ("볼륨을 맞췄습니다", "音量を調整しました", "I have set the volume"),
  "volLab": ("음량은 실험자가 안내하는 장치로 조절해 주십시오. 맞춘 뒤 실험자에게 알려 주십시오.", "音量は実験者が案内する機器で調整してください。調整が終わったら実験者に知らせてください。", "Use the device the experimenter shows you to set the volume, then tell the experimenter."),
  "volSetLab": ("음량 설정값 (맥 음량은 자동 입력, 다른 장치로 조절하면 실험자가 입력)", "音量の設定値（Macの音量は自動入力、他の機器で調整する場合は実験者が入力）", "Volume setting (Mac volume is filled in automatically; the experimenter types it if another device is used)"),
@@ -85,21 +108,21 @@ T = {
 
  "insH": ("평가 방법", "評価の方法", "How to rate"),
  "ins": ("<p>각 소리를 들은 뒤 세 가지를 평가합니다. <b>평가하는 것은 소프라노의 노래(목소리)뿐입니다.</b> 오케스트라 반주는 판단에 넣지 마십시오. 답은 1~5 중에서 고릅니다.</p>"
-         "<p><b>질문 1. 방향 — 노래가 가수 위치에서 들렸나요?</b><br>노래가 들린 위치가 무대 위 가수와 스피커 사이에서 어디쯤이었는지 고릅니다. 가수 위치면 5, 스피커 쪽이면 1, 그 사이면 가까운 정도에 맞게 2~4를 고릅니다.<br>왼쪽·오른쪽 자리에서는 무대가 비스듬히 보입니다. <b>지금 앉아 있는 자리에서 본 가수의 위치</b>를 기준으로 판단해 주십시오.<br>위치를 판단하기 어려웠다면 가장 가깝다고 느낀 숫자를 고른 뒤 <b>'판단하기 어려웠다'</b>에도 표시해 주십시오.</p>"
-         "<p><b>질문 2. 음색 — 기준음과 비교해 목소리가 자연스러웠나요?</b><br>각 자리에서 처음 들은 기준음(확성하지 않은 소리)과 비교해, 목소리에 부자연스러운 점이 있었는지 판단합니다. 소리의 크기는 판단에 넣지 마십시오. 1이나 2를 고르면 그 이유를 적는 칸이 나타나며, 적어야 다음으로 넘어갈 수 있습니다.</p>"
-         "<p><b>질문 3. 안정성 — 노래가 한 점에 또렷하게 모여 들렸나요?</b><br>소리가 <b>어디에서 들렸는지와 관계없이</b>, 한 점에 또렷하게 모여 있었는지를 판단합니다. 둘로 갈라지거나 넓게 번져 들렸다면 낮게 평가합니다.</p>"
+         "<p><b>질문 1. 방향 — 노래가 가수 위치에서 들렸나요?</b><br>노래가 들린 위치가 무대 위 가수와 스피커 사이에서 어디쯤이었는지 고릅니다. 가수 위치면 5, 스피커 쪽이면 1입니다. 가수와 스피커의 한가운데면 3, 가수 쪽에 더 가까우면 4, 스피커 쪽에 더 가까우면 2를 고릅니다.<br>왼쪽·오른쪽 자리에서는 무대가 비스듬히 보입니다. <b>지금 앉아 있는 자리에서 본 가수의 위치</b>를 기준으로 판단해 주십시오.<br>위치를 판단하기 어려웠다면 가장 가깝다고 느낀 숫자를 고른 뒤 <b>'판단하기 어려웠다'</b>에도 표시해 주십시오.</p>"
+         "<p><b>질문 2. 음색 — 기준음과 비교해 목소리가 자연스러웠나요?</b><br>각 자리에서 처음 들은 기준음(확성하지 않은 소리)과 비교해, 목소리에 부자연스러운 점이 있었는지 판단합니다. 질문 2는 음색만 판단합니다. 소리가 기준음보다 크거나 작다는 이유로 점수를 낮추지 마십시오. 1이나 2를 고르면 그 이유를 적는 칸이 나타나며, 적어야 다음으로 넘어갈 수 있습니다.</p>"
+         "<p><b>질문 3. 안정성 — 노래가 한 점에 또렷하게 모여 들렸나요?</b><br>소리가 <b>어디에서 들렸는지와 관계없이</b>, 한 점에 또렷하게 모여 있었는지를 판단합니다. 둘로 갈라지거나 넓게 번져 들렸다면 낮게 평가합니다. 질문 3은 위치가 어디인지는 묻지 않습니다. 한 점에 모였는지만 판단합니다.</p>"
          "<table class='grid'><tr><th></th><th>한 점에 모임<br>(질문 3 높음)</th><th>갈라짐·번짐<br>(질문 3 낮음)</th></tr><tr><th>가수 위치<br>(질문 1 높음)</th><td>가수 위치에 또렷이 들린다</td><td>대체로 가수 쪽이지만 갈라지거나 번진다</td></tr><tr><th>스피커 쪽<br>(질문 1 낮음)</th><td>스피커 쪽에 또렷이 들린다</td><td>스피커 쪽에서 갈라지거나 번진다</td></tr></table>"
          "<p>예를 들어 노래가 <b>스피커 쪽에서 또렷하게</b> 들렸다면, 질문 1은 낮게, 질문 3은 높게 평가합니다.</p>",
          "<p>各音を聞いた後、3つの項目を評価します。<b>評価するのはソプラノの歌（声）だけです。</b>オーケストラの伴奏は判断に含めないでください。回答は1〜5から選びます。</p>"
-         "<p><b>質問1. 方向 — 歌は歌手の位置から聞こえましたか。</b><br>歌が聞こえた位置が、舞台上の歌手とスピーカーの間のどのあたりだったかを選びます。歌手の位置なら5、スピーカー側なら1、その間なら近さに応じて2〜4を選びます。<br>左・右の席からは舞台が斜めに見えます。<b>今座っている席から見た歌手の位置</b>を基準に判断してください。<br>位置の判断が難しかった場合は、最も近いと感じた数字を選んだうえで、<b>「判断が難しかった」</b>にも印を付けてください。</p>"
-         "<p><b>質問2. 音色 — 基準音と比べて、声は自然でしたか。</b><br>各席で最初に聞いた基準音（拡声していない音）と比べて、声に不自然な点があったかを判断します。音の大きさは判断に含めないでください。1または2を選ぶと理由を書く欄が表示され、記入すると次へ進めます。</p>"
-         "<p><b>質問3. 安定性 — 歌は一点にはっきりまとまって聞こえましたか。</b><br>音が<b>どこから聞こえたかとは関係なく</b>、一点にはっきりまとまっていたかを判断します。二つに分かれたり、広くにじんだりして聞こえた場合は低く評価します。</p>"
+         "<p><b>質問1. 方向 — 歌は歌手の位置から聞こえましたか。</b><br>歌が聞こえた位置が、舞台上の歌手とスピーカーの間のどのあたりだったかを選びます。歌手の位置なら5、スピーカー側なら1です。歌手とスピーカーのちょうど中間なら3、歌手に近ければ4、スピーカーに近ければ2を選びます。<br>左・右の席からは舞台が斜めに見えます。<b>今座っている席から見た歌手の位置</b>を基準に判断してください。<br>位置の判断が難しかった場合は、最も近いと感じた数字を選んだうえで、<b>「判断が難しかった」</b>にも印を付けてください。</p>"
+         "<p><b>質問2. 音色 — 基準音と比べて、声は自然でしたか。</b><br>各席で最初に聞いた基準音（拡声していない音）と比べて、声に不自然な点があったかを判断します。質問2では音色だけを判断します。基準音より音が大きい、または小さいという理由で点数を下げないでください。1または2を選ぶと理由を書く欄が表示され、記入すると次へ進めます。</p>"
+         "<p><b>質問3. 安定性 — 歌は一点にはっきりまとまって聞こえましたか。</b><br>音が<b>どこから聞こえたかとは関係なく</b>、一点にはっきりまとまっていたかを判断します。二つに分かれたり、広くにじんだりして聞こえた場合は低く評価します。質問3では位置がどこかは問いません。一点にまとまっていたかだけを判断します。</p>"
          "<table class='grid'><tr><th></th><th>一点にまとまる<br>（質問3 高い）</th><th>分かれる・にじむ<br>（質問3 低い）</th></tr><tr><th>歌手の位置<br>（質問1 高い）</th><td>歌手の位置にはっきり聞こえる</td><td>おおむね歌手側だが、分かれたりにじんだりする</td></tr><tr><th>スピーカー側<br>（質問1 低い）</th><td>スピーカー側にはっきり聞こえる</td><td>スピーカー側で分かれたりにじんだりする</td></tr></table>"
          "<p>例えば、歌が<b>スピーカー側からはっきり</b>聞こえた場合は、質問1を低く、質問3を高く評価します。</p>",
          "<p>After each sound, you will answer three questions. <b>Rate only the soprano's singing (voice).</b> Do not take the orchestral accompaniment into account. Each answer is a number from 1 to 5.</p>"
-         "<p><b>Question 1. Direction — Did the singing come from the singer's position?</b><br>Choose where, between the singer on stage and the loudspeaker, the singing seemed to come from: 5 for the singer's position, 1 for the loudspeaker, and 2–4 for positions in between.<br>From the left and right seats the stage is seen at an angle. Judge relative to <b>where the singer is as seen from the seat you are in now</b>.<br>If the position was hard to judge, choose the number that seemed closest and also tick <b>'Hard to judge'</b>.</p>"
-         "<p><b>Question 2. Timbre — Compared with the reference, did the voice sound natural?</b><br>Compared with the reference sound you heard first at each seat (the sound without amplification), judge whether anything about the voice sounded unnatural. Do not take loudness into account. If you choose 1 or 2, a box appears for the reason; you can go on once you have written it.</p>"
-         "<p><b>Question 3. Stability — Did the singing sound clearly gathered at one point?</b><br><b>Regardless of where it came from</b>, judge whether the sound was clearly gathered at one point. If it split in two or was spread widely, rate it low.</p>"
+         "<p><b>Question 1. Direction — Did the singing come from the singer's position?</b><br>Choose where, between the singer on stage and the loudspeaker, the singing seemed to come from: 5 for the singer's position and 1 for the loudspeaker; 3 for exactly halfway, 4 if nearer the singer, 2 if nearer the loudspeaker.<br>From the left and right seats the stage is seen at an angle. Judge relative to <b>where the singer is as seen from the seat you are in now</b>.<br>If the position was hard to judge, choose the number that seemed closest and also tick <b>'Hard to judge'</b>.</p>"
+         "<p><b>Question 2. Timbre — Compared with the reference, did the voice sound natural?</b><br>Compared with the reference sound you heard first at each seat (the sound without amplification), judge whether anything about the voice sounded unnatural. Question 2 is about timbre only. Do not lower the score because the sound is louder or quieter than the reference. If you choose 1 or 2, a box appears for the reason; you can go on once you have written it.</p>"
+         "<p><b>Question 3. Stability — Did the singing sound clearly gathered at one point?</b><br><b>Regardless of where it came from</b>, judge whether the sound was clearly gathered at one point. If it split in two or was spread widely, rate it low. Question 3 does not ask where the sound was, only whether it was gathered at one point.</p>"
          "<table class='grid'><tr><th></th><th>At one point<br>(Q3 high)</th><th>Split / spread<br>(Q3 low)</th></tr><tr><th>Singer's position<br>(Q1 high)</th><td>Clearly at the singer</td><td>Mostly towards the singer, but splits or spreads</td></tr><tr><th>Loudspeaker<br>(Q1 low)</th><td>Clearly at the loudspeaker</td><td>Towards the loudspeaker, split or spread</td></tr></table>"
          "<p>For example, if the singing came <b>clearly from a loudspeaker</b>, rate Question 1 low and Question 3 high.</p>"),
 
@@ -133,11 +156,11 @@ T = {
 
  "pracH": ("연습", "練習", "Practice"),
  "prac": ("본 실험 전에 연습으로 4개의 소리를 들어 봅니다. 평가 방법에 익숙해지기 위한 것이며, 결과는 기록되지 않습니다. 연습에서 듣는 소리는 본 실험과 다른 구간의 음악입니다.", "本実験の前に、練習として4つの音を聞きます。評価の方法に慣れるためのもので、結果は記録されません。練習では、本実験とは別の部分の音楽を使います。", "Before the main part, you will hear four sounds for practice. This is to get used to rating; the answers are not recorded. The practice sounds use a different passage of the music from the main part."),
- "pracEnd": ("연습이 끝났습니다. 이제 본 실험을 시작합니다.", "練習が終わりました。これから本実験を始めます。", "Practice is finished. The main part starts now."),
+ "pracEnd": ("연습이 끝났습니다. 이제 본 실험을 시작합니다. 지금부터는 자리와 자리 사이의 휴식 화면에서만 쉴 수 있습니다.", "練習が終わりました。これから本実験を始めます。ここからは、席と席の間の休憩画面でのみ休憩できます。", "Practice is finished. The main part starts now. From now on you can rest only on the break screens between seats."),
 
  "seatH": ("{seat} 자리입니다.", "{seat}の席です。", "You are in the {seat} seat."),
  "seatView": ("화면은 이 자리에서 본 무대 모습입니다.", "画面は、この席から見た舞台の様子です。", "The picture shows the stage as seen from this seat."),
- "seatRef": ("먼저 <b>기준음</b>을 한 번 들려드립니다. 이 자리에서 들리는, <b>확성하지 않은 소리</b>입니다. 질문 2(음색)를 판단할 때 참고해 주십시오. 기준음은 이 자리에서 한 번만 재생됩니다.", "まず<b>基準音</b>を一度お聞かせします。この席で聞こえる、<b>拡声していない音</b>です。質問2（音色）を判断する際の参考にしてください。基準音は、この席では一度だけ再生されます。", "First you will hear the <b>reference sound</b> once. It is the sound at this seat <b>without amplification</b>. Use it as a reference for Question 2 (timbre). The reference plays only once at this seat."),
+ "seatRef": ("먼저 <b>기준음</b>을 한 번 들려드립니다. 이 자리에서 들리는, <b>확성하지 않은 소리</b>입니다. 질문 2(음색)는 이 기준음과 비교해 판단합니다. 기준음은 이 자리에서 한 번만 재생되니 집중해서 들으십시오.", "まず<b>基準音</b>を一度お聞かせします。この席で聞こえる、<b>拡声していない音</b>です。質問2（音色）は、この基準音と比べて判断します。基準音はこの席では一度しか再生されませんので、集中して聞いてください。", "First you will hear the <b>reference sound</b> once. It is the sound at this seat <b>without amplification</b>. Question 2 (timbre) is judged against this reference. It plays only once at this seat, so listen carefully."),
  "seatCount": ("이어서 이 자리에서 {count}개의 소리를 평가합니다.", "続いて、この席で{count}個の音を評価します。", "Then you will rate {count} sounds at this seat."),
  "refPlay": ("기준음 재생", "基準音を再生", "Play the reference"), "refPlaying": ("기준음 재생 중…", "基準音を再生中…", "Playing the reference…"),
 
@@ -145,7 +168,7 @@ T = {
  "brkDone": ("{seat} 자리가 끝났습니다", "{seat}の席が終わりました", "The {seat} seat is finished"),
  "brkNextN": ("다음 · {count}개", "次 · {count}個", "Next · {count} sounds"), "brkN": ("{count}개", "{count}個", "{count} sounds"),
  "breakH": ("휴식", "休憩", "Break"),
- "brk": ("잠시 쉬어 주십시오. 준비가 되면 다음 자리로 이동합니다. <b>볼륨은 바꾸지 마십시오.</b>", "少し休憩してください。準備ができたら、次の席に移ります。<b>音量は変えないでください。</b>", "Please take a short break. When you are ready, you will move to the next seat. <b>Do not change the volume.</b>"),
+ "brk": ("쉴 수 있는 것은 여기서뿐입니다. 휴식은 1분 정도로 하고, 준비가 되면 다음 자리로 넘어가십시오. 헤드폰은 벗어도 되지만, 다시 쓸 때 좌우를 확인하십시오. <b>볼륨은 바꾸지 마십시오.</b>", "休憩できるのはここだけです。休憩は1分程度とし、準備ができたら次の席に進んでください。ヘッドホンは外しても構いませんが、付け直すときは左右を確認してください。<b>音量は変えないでください。</b>", "This is the only place to take a break. Rest for about one minute, then go on to the next seat. You may take the headphones off; check left and right when you put them back on. <b>Do not change the volume.</b>"),
  "brkNext": ("다음 자리로", "次の席へ", "Go to the next seat"),
 
  "postH": ("마지막 질문", "事後アンケート", "Final questions"),

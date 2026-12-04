@@ -57,6 +57,7 @@ def consent(p, pid):
     p.wait_for_selector("#ok"); ok(p.is_disabled("#go"), "consent: next disabled before both ticks")
     p.check("#ok"); ok(p.is_disabled("#go"), "consent: one tick is not enough (18+ missing)")
     p.check("#age"); p.click("#go")   # the code is assigned and read-only (pid argument kept for readability)
+    p.wait_for_selector("#rok"); p.check("#rok"); p.click("#go")
 
 
 def lr_check(p, wrong_first=True):

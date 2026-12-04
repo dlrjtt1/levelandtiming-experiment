@@ -19,6 +19,7 @@ with sync_playwright() as pw:
     click = lambda s: p.click(s, timeout=60000)
     p.wait_for_selector("[data-l]"); shot(p, "language"); click("[data-l=ko]")
     p.wait_for_selector("#ok"); shot(p, "consent", True); p.check("#ok"); click("#go")
+    p.wait_for_selector("#rok"); p.check("#rok"); shot(p, "rules", True); click("#go")
     p.wait_for_selector("#hp"); p.fill("#hp", "Sennheiser HD600"); p.check("#ok"); shot(p, "headphones", True); click("#go")
     p.wait_for_selector("#bl"); shot(p, "lr_check")
     while not p.query_selector("#go"):

@@ -17,6 +17,7 @@ def run(pw, mode, lang, shots):
     p.wait_for_selector("#ok"); p.check("#age"); p.check("#ok")
     ok(p.eval_on_selector("#pid", "e => e.readOnly") and p.input_value("#pid").startswith("W" if mode == "online" else "L"), f"{mode}: participant code assigned (W/L...) and read-only")
     click("#go")
+    p.wait_for_selector("#rok"); ok(p.is_disabled("#go"), "rules: next disabled before the tick"); n_li = p.locator("#app ol").last.locator("li").count(); ok(n_li == 6, f"rules: six items (got {n_li})"); p.check("#rok"); click("#go")
     if mode == "online":
         p.wait_for_selector("#hp"); ok(p.is_disabled("#go"), "headphone screen needs model and tick"); p.fill("#hp", "Test HD600"); p.check("#ok"); click("#go")
     # left-right check: answer wrong once, then right

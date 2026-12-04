@@ -24,12 +24,26 @@ The experiment takes about 30 minutes, with breaks.
 
 ---
 
+## 1-2. 지켜 주실 것 / お守りいただきたいこと / Rules for taking part (동의 화면 다음, 온라인·대면 공통. 2026-12-04 추가)
+
+지도교원 최종 확인 의견(2026-12-04)에 따라 넣었다. 온라인은 실험 도중 질문할 수 없으므로 화면 문구만으로 같은 방식으로 하게 하고, 대면도 같은 문구를 쓴다. 체크해야 다음으로 넘어간다(세션 기록 `rules_at`). 문구 전문은 `tools/make_i18n.py`의 `rules`.
+
+1. 조용한 곳에서 혼자 참여, 다른 사람과 상의하지 않음
+2. 유선 헤드폰, 듣고 평가하는 동안에는 벗지 않음(휴식 화면에서만 벗을 수 있고, 다시 쓸 때 좌우 확인)
+3. 음량은 음량 맞추기 화면에서 한 번만 맞추고 그 뒤에는 바꾸지 않음
+4. 휴대폰·컴퓨터 알림과 소리가 나는 다른 프로그램을 끔
+5. 약 30분 동안 한 번에 끝냄. 쉬는 것은 자리 사이의 휴식 화면에서만, 1분 정도
+6. 질문 1은 방향, 질문 2는 음색(소리 크기는 넣지 않음), 질문 3은 한 점에 모였는지
+
+같은 날 바꾼 다른 문구: 음량 기준(§4), 질문 1의 2·3·4 설명과 질문 2·3의 판단 범위(§5), 기준음 안내(§8), 휴식(§9), 연습 끝("지금부터는 자리와 자리 사이의 휴식 화면에서만 쉴 수 있습니다"). "조용한 곳" 줄은 헤드폰 안내(§2)에서 이 화면으로 옮겼다. 평가 화면의 5초 잠금과 온라인 음량 기록(선택)은 그대로 두었다.
+
+---
+
 ## 2. 헤드폰 안내 / ヘッドホンについて / Headphones (온라인만)
 
 **KO**
 - **유선 헤드폰만** 사용해 주십시오. 무선 이어폰·헤드폰(블루투스)은 사용할 수 없습니다.
 - 공간 음향(Spatial Audio), 음향 효과, 이퀄라이저(EQ), 노이즈 캔슬링 기능은 모두 꺼 주십시오.
-- 조용한 곳에서 참여해 주십시오.
 
 사용하는 헤드폰의 제조사와 모델명: [입력란]
 ☐ 유선 헤드폰을 사용하고 있으며, 위의 기능을 모두 껐습니다.
@@ -37,7 +51,6 @@ The experiment takes about 30 minutes, with breaks.
 **JA**
 - **有線のヘッドホンのみ**を使用してください。ワイヤレス（Bluetooth）のイヤホン・ヘッドホンは使用できません。
 - 空間オーディオ、音響効果、イコライザー（EQ）、ノイズキャンセリングの機能はすべてオフにしてください。
-- 静かな場所で参加してください。
 
 使用するヘッドホンのメーカーと型番：［入力欄］
 ☐ 有線ヘッドホンを使用しており、上記の機能をすべてオフにしました。
@@ -45,7 +58,6 @@ The experiment takes about 30 minutes, with breaks.
 **EN**
 - Please use **wired headphones only**. Wireless (Bluetooth) earphones or headphones cannot be used.
 - Turn off spatial audio, sound effects, equaliser (EQ) and noise cancelling.
-- Please take part in a quiet place.
 
 Headphone make and model: [input]
 ☐ I am using wired headphones and have turned off all of the functions above.
@@ -71,17 +83,17 @@ If wrong: Please check that the headphones are not worn the wrong way round.
 
 **KO**
 이제부터 들을 소리 가운데 가장 큰 소리와 같은 크기의 음악이 반복해서 재생됩니다.
-**충분히 크지만 불편하지 않은 크기**가 되도록 컴퓨터(또는 헤드폰)의 볼륨을 맞춰 주십시오.
+**가수의 목소리와 반주가 모두 분명하게 들리고, 30분 동안 들어도 불편하지 않은 크기**가 되도록 컴퓨터(또는 헤드폰)의 볼륨을 맞춰 주십시오.
 맞춘 뒤에는 실험이 끝날 때까지 **볼륨을 바꾸지 마십시오.** 실험 중 소리의 크기가 조건마다 달라지는 것은 의도된 것입니다.
 
 **JA**
 これから聞く音の中で最も大きい音と同じ大きさの音楽が、繰り返し再生されます。
-**十分に大きく、かつ不快ではない大きさ**になるように、コンピューター（またはヘッドホン）の音量を調整してください。
+**歌手の声と伴奏の両方がはっきり聞こえ、30分間聞き続けても不快ではない大きさ**になるように、コンピューター（またはヘッドホン）の音量を調整してください。
 調整した後は、実験が終わるまで**音量を変えないでください。**実験中に条件によって音の大きさが変わるのは、意図されたものです。
 
 **EN**
 Music as loud as the loudest sound in this experiment will play repeatedly.
-Adjust the volume of your computer (or headphones) so that it is **clearly loud but not uncomfortable**.
+Adjust the volume of your computer (or headphones) so that it is **both the singer's voice and the accompaniment are clearly audible and the level stays comfortable for 30 minutes**.
 After that, **do not change the volume** until the end of the experiment. Differences in loudness between sounds during the experiment are intended.
 
 (대면에서는 건너뛴다. 볼륨은 실험자가 고정)
@@ -94,15 +106,15 @@ After that, **do not change the volume** until the end of the experiment. Differ
 각 소리를 들은 뒤 세 가지를 평가합니다. **평가하는 것은 소프라노의 노래(목소리)뿐입니다.** 오케스트라 반주는 판단에 넣지 마십시오. 답은 1~5 중에서 고릅니다.
 
 **질문 1. 방향 — 노래가 가수 위치에서 들렸나요?**
-노래가 들린 위치가 무대 위 가수와 스피커 사이에서 어디쯤이었는지 고릅니다. 가수 위치면 5, 스피커 쪽이면 1, 그 사이면 가까운 정도에 맞게 2~4를 고릅니다.
+노래가 들린 위치가 무대 위 가수와 스피커 사이에서 어디쯤이었는지 고릅니다. 가수 위치면 5, 스피커 쪽이면 1입니다. 가수와 스피커의 한가운데면 3, 가수 쪽에 더 가까우면 4, 스피커 쪽에 더 가까우면 2를 고릅니다.
 왼쪽·오른쪽 자리에서는 무대가 비스듬히 보입니다. **지금 앉아 있는 자리에서 본 가수의 위치**를 기준으로 판단해 주십시오.
 위치를 판단하기 어려웠다면 가장 가깝다고 느낀 숫자를 고른 뒤 **'판단하기 어려웠다'**에도 표시해 주십시오.
 
 **질문 2. 음색 — 기준음과 비교해 목소리가 자연스러웠나요?**
-각 자리에서 처음 들은 기준음(확성하지 않은 소리)과 비교해, 목소리에 부자연스러운 점이 있었는지 판단합니다. 소리의 크기는 판단에 넣지 마십시오. 1이나 2를 고르면 그 이유를 적는 칸이 나타나며, 적어야 다음으로 넘어갈 수 있습니다.
+각 자리에서 처음 들은 기준음(확성하지 않은 소리)과 비교해, 목소리에 부자연스러운 점이 있었는지 판단합니다. 질문 2는 음색만 판단합니다. 소리가 기준음보다 크거나 작다는 이유로 점수를 낮추지 마십시오. 1이나 2를 고르면 그 이유를 적는 칸이 나타나며, 적어야 다음으로 넘어갈 수 있습니다.
 
 **질문 3. 안정성 — 노래가 한 점에 또렷하게 모여 들렸나요?**
-소리가 **어디에서 들렸는지와 관계없이**, 한 점에 또렷하게 모여 있었는지를 판단합니다. 둘로 갈라지거나 넓게 번져 들렸다면 낮게 평가합니다.
+소리가 **어디에서 들렸는지와 관계없이**, 한 점에 또렷하게 모여 있었는지를 판단합니다. 둘로 갈라지거나 넓게 번져 들렸다면 낮게 평가합니다. 질문 3은 위치가 어디인지는 묻지 않습니다. 한 점에 모였는지만 판단합니다.
 
 | | 한 점에 모임 (질문 3 높음) | 갈라짐·번짐 (질문 3 낮음) |
 |---|---|---|
@@ -115,15 +127,15 @@ After that, **do not change the volume** until the end of the experiment. Differ
 各音を聞いた後、3つの項目を評価します。**評価するのはソプラノの歌（声）だけです。**オーケストラの伴奏は判断に含めないでください。回答は1〜5から選びます。
 
 **質問1. 方向 — 歌は歌手の位置から聞こえましたか。**
-歌が聞こえた位置が、舞台上の歌手とスピーカーの間のどのあたりだったかを選びます。歌手の位置なら5、スピーカー側なら1、その間なら近さに応じて2〜4を選びます。
+歌が聞こえた位置が、舞台上の歌手とスピーカーの間のどのあたりだったかを選びます。歌手の位置なら5、スピーカー側なら1です。歌手とスピーカーのちょうど中間なら3、歌手に近ければ4、スピーカーに近ければ2を選びます。
 左・右の席からは舞台が斜めに見えます。**今座っている席から見た歌手の位置**を基準に判断してください。
 位置の判断が難しかった場合は、最も近いと感じた数字を選んだうえで、**「判断が難しかった」**にも印を付けてください。
 
 **質問2. 音色 — 基準音と比べて、声は自然でしたか。**
-各席で最初に聞いた基準音（拡声していない音）と比べて、声に不自然な点があったかを判断します。音の大きさは判断に含めないでください。1または2を選ぶと理由を書く欄が表示され、記入すると次へ進めます。
+各席で最初に聞いた基準音（拡声していない音）と比べて、声に不自然な点があったかを判断します。質問2では音色だけを判断します。基準音より音が大きい、または小さいという理由で点数を下げないでください。1または2を選ぶと理由を書く欄が表示され、記入すると次へ進めます。
 
 **質問3. 安定性 — 歌は一点にはっきりまとまって聞こえましたか。**
-音が**どこから聞こえたかとは関係なく**、一点にはっきりまとまっていたかを判断します。二つに分かれたり、広くにじんだりして聞こえた場合は低く評価します。
+音が**どこから聞こえたかとは関係なく**、一点にはっきりまとまっていたかを判断します。二つに分かれたり、広くにじんだりして聞こえた場合は低く評価します。質問3では位置がどこかは問いません。一点にまとまっていたかだけを判断します。
 
 | | 一点にまとまる（質問3 高い） | 分かれる・にじむ（質問3 低い） |
 |---|---|---|
@@ -136,15 +148,15 @@ After that, **do not change the volume** until the end of the experiment. Differ
 After each sound, you will answer three questions. **Rate only the soprano's singing (voice).** Do not take the orchestral accompaniment into account. Each answer is a number from 1 to 5.
 
 **Question 1. Direction — Did the singing come from the singer's position?**
-Choose where, between the singer on stage and the loudspeaker, the singing seemed to come from: 5 for the singer's position, 1 for the loudspeaker, and 2–4 for positions in between.
+Choose where, between the singer on stage and the loudspeaker, the singing seemed to come from: 5 for the singer's position and 1 for the loudspeaker; 3 for exactly halfway, 4 if nearer the singer, 2 if nearer the loudspeaker.
 From the left and right seats the stage is seen at an angle. Judge relative to **where the singer is as seen from the seat you are in now**.
 If the position was hard to judge, choose the number that seemed closest and also tick **'Hard to judge'**.
 
 **Question 2. Timbre — Compared with the reference, did the voice sound natural?**
-Compared with the reference sound you heard first at each seat (the sound without amplification), judge whether anything about the voice sounded unnatural. Do not take loudness into account. If you choose 1 or 2, a box appears for the reason; you can go on once you have written it.
+Compared with the reference sound you heard first at each seat (the sound without amplification), judge whether anything about the voice sounded unnatural. Question 2 is about timbre only. Do not lower the score because the sound is louder or quieter than the reference. If you choose 1 or 2, a box appears for the reason; you can go on once you have written it.
 
 **Question 3. Stability — Did the singing sound clearly gathered at one point?**
-**Regardless of where it came from**, judge whether the sound was clearly gathered at one point. If it split in two or was spread widely, rate it low.
+**Regardless of where it came from**, judge whether the sound was clearly gathered at one point. If it split in two or was spread widely, rate it low. Question 3 does not ask where the sound was, only whether it was gathered at one point.
 
 | | At one point (Q3 high) | Split / spread (Q3 low) |
 |---|---|---|
@@ -213,28 +225,28 @@ For example, if the singing came **clearly from a loudspeaker**, rate Question 1
 **KO**
 **[왼쪽 / 가운데 / 오른쪽] 자리입니다.**
 화면은 이 자리에서 본 무대 모습입니다.
-먼저 **기준음**을 한 번 들려드립니다. 이 자리에서 들리는, **확성하지 않은 소리**입니다. 질문 2(음색)를 판단할 때 참고해 주십시오. 기준음은 이 자리에서 한 번만 재생됩니다.
+먼저 **기준음**을 한 번 들려드립니다. 이 자리에서 들리는, **확성하지 않은 소리**입니다. 질문 2(음색)는 이 기준음과 비교해 판단합니다. 기준음은 이 자리에서 한 번만 재생되니 집중해서 들으십시오.
 이어서 이 자리에서 {count}개의 소리를 평가합니다. (왼쪽·오른쪽 15개, 가운데 30개. 사이트가 자동으로 넣는다)
 
 **JA**
 **【左／中央／右】の席です。**
 画面は、この席から見た舞台の様子です。
-まず**基準音**を一度お聞かせします。この席で聞こえる、**拡声していない音**です。質問2（音色）を判断する際の参考にしてください。基準音は、この席では一度だけ再生されます。
+まず**基準音**を一度お聞かせします。この席で聞こえる、**拡声していない音**です。質問2（音色）は、この基準音と比べて判断します。基準音はこの席では一度しか再生されませんので、集中して聞いてください。
 続いて、この席で{count}個の音を評価します。
 
 **EN**
 **You are in the [left / centre / right] seat.**
 The picture shows the stage as seen from this seat.
-First you will hear the **reference sound** once. It is the sound at this seat **without amplification**. Use it as a reference for Question 2 (timbre). The reference plays only once at this seat.
+First you will hear the **reference sound** once. It is the sound at this seat **without amplification**. Question 2 (timbre) is judged against this reference. It plays only once at this seat, so listen carefully.
 Then you will rate {count} sounds at this seat.
 
 ---
 
 ## 9. 휴식 / 休憩 / Break
 
-**KO** 이 자리에서의 평가가 끝났습니다. 잠시 쉬어 주십시오. 준비가 되면 다음 자리로 이동합니다. **볼륨은 바꾸지 마십시오.**
-**JA** この席での評価が終わりました。少し休憩してください。準備ができたら、次の席に移ります。**音量は変えないでください。**
-**EN** You have finished this seat. Please take a short break. When you are ready, you will move to the next seat. **Do not change the volume.**
+**KO** 이 자리에서의 평가가 끝났습니다. 쉴 수 있는 것은 여기서뿐입니다. 휴식은 1분 정도로 하고, 준비가 되면 다음 자리로 넘어가십시오. 헤드폰은 벗어도 되지만, 다시 쓸 때 좌우를 확인하십시오. **볼륨은 바꾸지 마십시오.**
+**JA** この席での評価が終わりました。休憩できるのはここだけです。休憩は1分程度とし、準備ができたら次の席に進んでください。ヘッドホンは外しても構いませんが、付け直すときは左右を確認してください。**音量は変えないでください。**
+**EN** You have finished this seat. This is the only place to take a break. Rest for about one minute, then go on to the next seat. You may take the headphones off; check left and right when you put them back on. **Do not change the volume.**
 
 ---
 
