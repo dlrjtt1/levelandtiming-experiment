@@ -169,3 +169,14 @@ body:not(.immersive) #app { padding-top:110px; }
 
 /* phones (kept last so that the unconditional .panel .q column rules above cannot override it): one column, scale full width */
 @media (max-width:760px) { .panel .q { grid-template-columns:1fr; gap:8px; } }
+
+/* Q2 reason box (shown for 1–2) and the question reference on the comprehension check */
+.q label.reason { display:flex; align-items:center; gap:10px; width:100%; margin-top:8px; font-size:13px; }   /* one line, so the stage stays in view */
+.q label.reason span { white-space:nowrap; }
+.panel label.reason span { color:rgba(255,255,255,.85); }
+.panel label.reason input { flex:1; min-width:0; max-width:none; padding:5px 9px; background:rgba(0,0,0,.3); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:6px; }
+@media (max-width:760px) { .q label.reason { flex-direction:column; align-items:stretch; gap:4px; } .q label.reason span { white-space:normal; } }
+.qref { margin:6px 0 18px; padding:4px 14px 6px; border:1px solid rgba(255,255,255,.18); border-radius:8px; }
+.qref .note { margin:6px 0 2px; font-size:13px; }
+.qref .scale input:disabled + span { cursor:default; }
+.q label.reason[hidden] { display:none; }

@@ -32,6 +32,7 @@ Output per mode (lab = main data, online = secondary, analysed separately):
 | `clmm_lrt_lab_main.csv`, `clmm_lrt_lab_all.csv` | the same tests in a cumulative link mixed model (ordinal answers) |
 | `valid_conditions_lab_main.csv` | per condition: Q1–Q3 means and lower 95 % CI bounds, and whether all three are above 3 |
 | `screening_lab.csv`, `screening_online.csv` | criteria A–E per participant (incl. `screen`, `screen_short_side`, `exclude_E`) |
+| `q2_reasons_lab.csv`, `q2_reasons_online.csv` | every written reason for Q2 = 1 or 2 (column `q2_reason`, site v0.4), all listeners, as written; for the later classification (comb filter coloration, post-echoes, …); not used in any test |
 | `sessions_all.csv` | every session received, with the reason it was dropped (debug, test code, incomplete, repeat) |
 
 ## What it does (fixed in advance)

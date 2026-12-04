@@ -7,11 +7,12 @@
  */
 var ORDERS = ["LCR", "LRC", "CLR", "CRL", "RLC", "RCL"];
 var TRIAL_COLS = ["session_id", "index", "block", "seat", "rep", "n", "file", "hidden", "itdg_ms", "level_ratio_db",
-                  "q1", "q1_hard", "q2", "q3", "plays", "listen_s", "rt_s", "at"];
+                  "q1", "q1_hard", "q2", "q3", "plays", "listen_s", "rt_s", "at", "q2_reason"];   // q2_reason added at the end (v0.4, 2026-12-04)
 
 function sheet_(name, header) {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(name);
   if (!sh) { sh = ss.insertSheet(name); sh.appendRow(header); sh.setFrozenRows(1); }
+  else if (sh.getLastColumn() < header.length) sh.getRange(1, 1, 1, header.length).setValues([header]);   // older sheet: add the new header cells
   return sh;
 }
 
@@ -25,7 +26,8 @@ function doPost(e) {
     if (tr.length) {
       var sh = sheet_("trials", ["received", "pid", "mode", "version"].concat(TRIAL_COLS));
       var rows = tr.map(function (t) {
-        return [now, s.pid, s.mode, s.version].concat(TRIAL_COLS.map(function (c) { return t[c] === undefined || t[c] === null ? "" : t[c]; }));
+        return [now, s.pid, s.mode, s.version].concat(TRIAL_COLS.map(function (c) { var v = t[c] === undefined || t[c] === null ? "" : t[c];
+          return typeof v === "string" && /^[=+\-@]/.test(v) ? "'" + v : v; }));   // free text must not become a formula
       });
       sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
     }

@@ -247,9 +247,12 @@
       // comprehension check on the meaning of the questions (no sound). Wrong answers show the explanation; retry until all correct.
       const items = [["qz1", "a"], ["qz2", "b"], ["qz3", "a"]], opts = { qz1: ["c", "a", "d", "b"], qz2: ["d", "a", "b", "c"], qz3: ["b", "a"] };
       const ch = { a: "qzHL", b: "qzLH", c: "qzHH", d: "qzLL" }; // labels for q1/q3 combinations: a = Q1 low, Q3 high ...
-      show(`<h1>${t("qzH")}</h1><p>${t("qz")}</p>` + items.map(([k]) => `<div class="q quiz" id="${k}"><div class="t">${t(k)}</div>` +
+      // the three rating questions as on the rating screen (question + both end labels), for reference while answering (not answerable here)
+      const ref = `<div class="qref"><p class="note">${t("qzRef")}</p>` + ["q1", "q2", "q3"].map((q) => `<div class="q">${qtext(t(q))}${scale("ref_" + q, t(q + "a"), t(q + "b"))}</div>`).join("") + `</div>`;
+      show(`<h1>${t("qzH")}</h1><p>${t("qz")}</p>` + ref + items.map(([k]) => `<div class="q quiz" id="${k}"><div class="t">${t(k)}</div>` +
         opts[k].map((o) => `<label class="check"><input type="radio" name="${k}" value="${o}"><span>${t(k === "qz3" ? "qz3" + o : ch[o])}</span></label>`).join("") +
         `<p class="why" hidden>${t(k + "why")}</p></div>`).join("") + `<div class="row"><button id="go" disabled>${t("qzCheck")}</button></div>`);
+      app.querySelectorAll(".qref input").forEach((e) => { e.disabled = true; e.tabIndex = -1; });
       const upd = () => { $("#go").disabled = !items.every(([k]) => val(k)); };
       app.querySelectorAll(".quiz input").forEach((e) => (e.onchange = upd));
       S.session.quiz_wrong = S.session.quiz_wrong || {};
@@ -297,7 +300,7 @@
         <p class="note">${t("trialHint", { s: CFG.minListenS })}</p>
         <div id="qs" class="locked">
           <div class="q">${qtext(t("q1"))}<div class="withdk">${scale("q1", t("q1a"), t("q1b"))}<label class="dk"><input type="checkbox" id="q1dk"><span>${t("q1dk")}</span></label></div></div>
-          <div class="q">${qtext(t("q2"))}${scale("q2", t("q2a"), t("q2b"))}</div>
+          <div class="q">${qtext(t("q2"))}<div class="withdk">${scale("q2", t("q2a"), t("q2b"))}<label class="reason" hidden><span>${t("q2why")}</span><input type="text" id="q2r" maxlength="500" autocomplete="off"></label></div></div>
           <div class="q">${qtext(t("q3"))}${scale("q3", t("q3a"), t("q3b"))}</div>
         </div></div>`);
       const inputs = app.querySelectorAll("#qs input"); inputs.forEach((e) => (e.disabled = true));
@@ -312,7 +315,13 @@
         if (!unlocked && left <= 0) { unlocked = true; gate(); }
         const g = $("#go"); if (g) g.textContent = unlocked || tFirst == null ? goLabel : `${goLabel} · ${Math.ceil(left)}`;
       };
-      const gate = () => { const g = $("#go"); if (g) g.disabled = !(unlocked && val("q1") && val("q2") && val("q3")); };
+      // Q2 = 1 or 2: a reason must be written (also for practice and hidden references); 3 or more: the box goes away and is emptied
+      const needReason = () => val("q2") != null && val("q2") <= 2;
+      const complete = () => !!(val("q1") && val("q2") && val("q3")) && (!needReason() || $("#q2r").value.trim() !== "");
+      const gate = () => {
+        const box = $(".reason"); if (box) { const need = needReason(); if (box.hidden === need) { box.hidden = !need; if (!need) $("#q2r").value = ""; } }
+        const g = $("#go"); if (g) g.disabled = !(unlocked && complete());
+      };
       timer = setInterval(tick, 50);
       const start = () => {
         plays++; t0 = performance.now(); if (tFirst == null) { tFirst = t0; $("#qs").classList.remove("locked"); inputs.forEach((e) => (e.disabled = false)); }
@@ -320,16 +329,16 @@
         play(buf, { onstop: () => { heard = listened(); t0 = null; const b = $("#pl"); if (b) b.textContent = t("replay"); } });
       };
       $("#pl").onclick = () => { if (cur) { stop(); return; } start(); };
-      bindScales(app, gate);
+      bindScales(app, gate); $("#q2r").addEventListener("input", gate);
       // the sound starts by itself (one click less per sound) when the browser allows it; otherwise the play button is used
       if (CFG.autoPlay && ac().state === "running") setTimeout(() => { if ($("#pl") && tFirst == null && !cur) start(); }, 350);
       $("#go").onclick = () => {
-        if (steps[S.idx] !== st || !unlocked || !(val("q1") && val("q2") && val("q3"))) return;   // only once, and only a complete answer
-        const rec = { q1: val("q1"), q1_hard: $("#q1dk").checked ? 1 : 0, q2: val("q2"), q3: val("q3") };
+        if (steps[S.idx] !== st || !unlocked || !complete()) return;   // only once, and only a complete answer
+        const rec = { q1: val("q1"), q1_hard: $("#q1dk").checked ? 1 : 0, q2: val("q2"), q3: val("q3"), q2_reason: needReason() ? $("#q2r").value.trim() : "" };
         stop(); clearInterval(timer);
         if (!st.practice) {
           S.trials.push({ session_id: S.session.session_id, index: st.index, block: st.block, seat: st.seat, rep: st.rep, n: st.n, file: st.file, hidden: st.hidden, itdg_ms: st.itdg, level_ratio_db: st.lr,
-            q1: rec.q1, q1_hard: rec.q1_hard, q2: rec.q2, q3: rec.q3, plays, listen_s: Math.round(heard * 100) / 100, rt_s: Math.round((performance.now() - tFirst) / 10) / 100, at: now() });
+            q1: rec.q1, q1_hard: rec.q1_hard, q2: rec.q2, q3: rec.q3, plays, listen_s: Math.round(heard * 100) / 100, rt_s: Math.round((performance.now() - tFirst) / 10) / 100, at: now(), q2_reason: rec.q2_reason });
           const last = steps[S.idx + 1].type !== "trial";
           S.idx++; save();
           if (last) send(false); // end of a seat: send what we have, do not wait

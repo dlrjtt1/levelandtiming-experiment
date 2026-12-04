@@ -82,7 +82,7 @@ def session(pid, mode, order, rng, t0, random_responder=False, debug=False, fini
         listen = float(np.clip(rng.normal(9, 3), 5, 12.1)); rt = listen + max(0, rng.normal(2, 1.5))
         now += timedelta(seconds=rt + 1.4)
         rows.append(dict(session_id=sid, index=tr["index"], block=tr["block"], seat=tr["seat"], rep=tr["rep"], n=tr["n"], file=tr["file"], hidden=tr["hidden"],
-                         itdg_ms=tr["itdg_ms"], level_ratio_db=tr["level_ratio_db"], q1=a["q1"], q1_hard=int(rng.random() < 0.08), q2=a["q2"], q3=a["q3"],
+                         itdg_ms=tr["itdg_ms"], level_ratio_db=tr["level_ratio_db"], q1=a["q1"], q1_hard=int(rng.random() < 0.08), q2=a["q2"], q2_reason="(simulated reason)" if a["q2"] <= 2 else "", q3=a["q3"],
                          plays=1 + int(rng.random() < 0.1), listen_s=round(listen, 2), rt_s=round(rt, 2), at=now.isoformat().replace("+00:00", "Z")))
     s = dict(session_id=sid, pid=pid, mode=mode, lang="ja", version="pilot2-1.0", debug=debug, simulated=True, seat_order=order, seat_order_source="server",
              started_at=t0.isoformat().replace("+00:00", "Z"), quiz_attempts=int(1 + (rng.random() < 0.3)),
@@ -126,7 +126,7 @@ def main():
     add(*session("LCUT01", "lab", "RLC", rng, t0, finished=False, cut=30))
     tdf = pd.DataFrame(trials); tdf.insert(0, "received", "2027-03-01")
     cols = ["received", "pid", "mode", "version", "session_id", "index", "block", "seat", "rep", "n", "file", "hidden", "itdg_ms", "level_ratio_db",
-            "q1", "q1_hard", "q2", "q3", "plays", "listen_s", "rt_s", "at"]
+            "q1", "q1_hard", "q2", "q3", "plays", "listen_s", "rt_s", "at", "q2_reason"]
     tdf[cols].to_csv(os.path.join(a.out, "trials.csv"), index=False)
     srows = [dict(received="2027-03-01", session_id=s["session_id"], pid=s["pid"], mode=s["mode"], version=s["version"], lang=s["lang"], seat_order=s["seat_order"],
                   n_trials_sent_last=0, session_json=json.dumps(s, ensure_ascii=False)) for s in sessions]

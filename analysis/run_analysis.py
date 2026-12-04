@@ -505,6 +505,10 @@ def main():
             continue
         sm_ = s_all[(s_all["mode"] == mode) & (s_all["drop_reason"] == "")]
         scr = screen(tm, sm_); scr.to_csv(os.path.join(a.out, f"screening_{mode}.csv"), index=False)
+        # Q2 reasons (v0.4): kept as written, all listeners, for the later classification (comb filter coloration, post-echoes, ...);
+        # not used in any test
+        rcols = [c for c in ("pid", "seat", "rep", "file", "hidden", "itdg_ms", "level_ratio_db", "q2", "q2_reason") if c in tm]
+        tm[tm["q2_reason"].astype(str).str.strip() != ""][rcols].to_csv(os.path.join(a.out, f"q2_reasons_{mode}.csv"), index=False)
         kept = scr.loc[~scr["exclude"], "pid"]
         t_main = tm[tm["pid"].isin(kept)]
         res, lm, info, cl, cl_info, vc, mg = analyse_set(t_main, "after exclusions", a.out, f"{mode}_main")

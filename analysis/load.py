@@ -59,6 +59,9 @@ def _tidy(t, s):
         if c in t:
             t[c] = pd.to_numeric(t[c], errors="coerce")
     t["hidden"] = t["hidden"].fillna(0).astype(int)
+    # q2_reason (v0.4): free text for Q2 = 1 or 2; kept as text, not used in any test. Sheet cells written by the receiver may start
+    # with an apostrophe that protected formula-like text; it is removed here. Older data have no such column.
+    t["q2_reason"] = (t["q2_reason"].fillna("").astype(str).str.replace(r"^'(?=[=+\-@])", "", regex=True) if "q2_reason" in t else "")
     for c in ("started_at", "finished_at", "consent_at"):
         if c in s:
             s[c] = pd.to_datetime(s[c], errors="coerce", utc=True)

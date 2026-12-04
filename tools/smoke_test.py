@@ -53,8 +53,18 @@ def run(pw, mode, lang, shots):
             ok(p.evaluate("(() => { const b = document.getElementById('hallbg'); return document.body.classList.contains('immersive') && b && !b.hidden && b.style.backgroundImage.includes('img/seat_' + b.dataset.seat + '.jpg') && (window.__p2.steps()[window.__p2.state().idx].seat === b.dataset.seat); })()"), 'seat picture behind the panel')
             if shots and n_trials == 5: p.screenshot(path=f"/tmp/shot_{lang}_trial.png")
             if n_trials % 2: p.click("label.dk")
-            for q in ("q1", "q2", "q3"):
-                ok(p.is_disabled("#go"), "next disabled until all three answered"); p.click(f"label:has(input[name={q}][value='{random.randint(1,5)}'])")
+            v2 = 1 if n_trials % 3 == 0 else random.randint(1, 5)
+            if n_trials == 1:   # Q2 low with a reason, then changed to 4: the box goes away and is emptied
+                p.click("label:has(input[name=q2][value='2'])"); ok(p.is_visible("#q2r"), "Q2 = 2 shows the reason box"); p.fill("#q2r", "temp")
+                p.click("label:has(input[name=q2][value='4'])"); ok(not p.is_visible("#q2r") and p.input_value("#q2r") == "", "Q2 = 4 hides and empties the reason box"); v2 = 4
+            for q, v in (("q1", random.randint(1, 5)), ("q2", v2), ("q3", random.randint(1, 5))):
+                ok(p.is_disabled("#go"), "next disabled until all three answered"); p.click(f"label:has(input[name={q}][value='{v}'])")
+            if v2 <= 2:
+                ok(p.is_visible("#q2r"), "Q2 1-2: reason box shown"); p.wait_for_timeout(1300 if n_trials == 0 else 0)
+                ok(p.is_disabled("#go"), "Q2 1-2: next stays disabled without a reason"); p.fill("#q2r", "   "); ok(p.is_disabled("#go"), "Q2 1-2: blank reason not accepted")
+                p.fill("#q2r", f"reason {n_trials} =x")
+            else:
+                ok(not p.is_visible("#q2r"), "Q2 3-5: no reason box")
             p.wait_for_selector("#go:not([disabled])", timeout=5000)                   # opens after the minimum listening time
             n_trials += 1; click("#go")
         elif p.query_selector(".panel #pl") and not p.query_selector("#qs"):
@@ -70,6 +80,9 @@ def run(pw, mode, lang, shots):
     ok(n_trials == 4 + 12, f"{mode}: 4 practice + 12 recorded trials (got {n_trials})"); ok(len(tr) == 12, "12 trials stored")
     ok("".join(dict.fromkeys(t["seat"] for t in tr)) == S["session"]["seat_order"], "seat blocks follow the assigned order")
     ok(all(t["listen_s"] >= 1 and t["plays"] == 1 and 1 <= t["q1"] <= 5 and t["q1_hard"] in (0, 1) for t in tr), "trial fields filled"); ok({t["q1_hard"] for t in tr} == {0, 1}, "hard-to-judge tick stored")
+    ok(all((t["q2"] <= 2) == (t["q2_reason"] != "") for t in tr) and any(t["q2_reason"] for t in tr), "q2_reason stored for Q2 1-2 only")
+    ok(any(t["hidden"] and t["q2"] <= 2 and t["q2_reason"] for t in tr) or not any(t["hidden"] and t["q2"] <= 2 for t in tr), "hidden references: reason handled the same way")
+    if mode == "lab": ok(all("q2_reason" in t for c in posted for t in c["trials"]), "lab: q2_reason sent")
     ok(all(t["file"].startswith(t["seat"] + "_itdg%d_lr" % t["itdg_ms"]) for t in tr if not t["hidden"]), "file matches seat and ITDG")
     ok(sorted(t["seat"] for t in tr if t["hidden"]) == sorted("LCCR") and all(t["file"] == t["seat"] + "_s00" for t in tr if t["hidden"]), "hidden references: L, C x2, R")
     ok(S["session"]["quiz_attempts"] == 2 and S["session"]["quiz_wrong"] == {"qz1": 1}, "quiz attempts recorded")

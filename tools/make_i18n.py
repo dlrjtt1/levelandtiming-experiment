@@ -86,19 +86,19 @@ T = {
  "insH": ("평가 방법", "評価の方法", "How to rate"),
  "ins": ("<p>각 소리를 들은 뒤 세 가지를 평가합니다. <b>평가하는 것은 소프라노의 노래(목소리)뿐입니다.</b> 오케스트라 반주는 판단에 넣지 마십시오. 답은 1~5 중에서 고릅니다.</p>"
          "<p><b>질문 1. 방향 — 노래가 가수 위치에서 들렸나요?</b><br>노래가 들린 위치가 무대 위 가수와 스피커 사이에서 어디쯤이었는지 고릅니다. 가수 위치면 5, 스피커 쪽이면 1, 그 사이면 가까운 정도에 맞게 2~4를 고릅니다.<br>왼쪽·오른쪽 자리에서는 무대가 비스듬히 보입니다. <b>지금 앉아 있는 자리에서 본 가수의 위치</b>를 기준으로 판단해 주십시오.<br>위치를 판단하기 어려웠다면 가장 가깝다고 느낀 숫자를 고른 뒤 <b>'판단하기 어려웠다'</b>에도 표시해 주십시오.</p>"
-         "<p><b>질문 2. 음색 — 기준음과 비교해 목소리가 자연스러웠나요?</b><br>각 자리에서 처음 들은 기준음(확성하지 않은 소리)과 비교해, 목소리가 겹쳐 들리거나 메아리처럼 들리는 등 부자연스러운 점이 있었는지 판단합니다. 소리의 크기는 판단에 넣지 마십시오.</p>"
+         "<p><b>질문 2. 음색 — 기준음과 비교해 목소리가 자연스러웠나요?</b><br>각 자리에서 처음 들은 기준음(확성하지 않은 소리)과 비교해, 목소리에 부자연스러운 점이 있었는지 판단합니다. 소리의 크기는 판단에 넣지 마십시오. 1이나 2를 고르면 그 이유를 적는 칸이 나타나며, 적어야 다음으로 넘어갈 수 있습니다.</p>"
          "<p><b>질문 3. 안정성 — 노래가 한 점에 또렷하게 모여 들렸나요?</b><br>소리가 <b>어디에서 들렸는지와 관계없이</b>, 한 점에 또렷하게 모여 있었는지를 판단합니다. 둘로 갈라지거나 넓게 번져 들렸다면 낮게 평가합니다.</p>"
          "<table class='grid'><tr><th></th><th>한 점에 모임<br>(질문 3 높음)</th><th>갈라짐·번짐<br>(질문 3 낮음)</th></tr><tr><th>가수 위치<br>(질문 1 높음)</th><td>가수 위치에 또렷이 들린다</td><td>대체로 가수 쪽이지만 갈라지거나 번진다</td></tr><tr><th>스피커 쪽<br>(질문 1 낮음)</th><td>스피커 쪽에 또렷이 들린다</td><td>스피커 쪽에서 갈라지거나 번진다</td></tr></table>"
          "<p>예를 들어 노래가 <b>스피커 쪽에서 또렷하게</b> 들렸다면, 질문 1은 낮게, 질문 3은 높게 평가합니다.</p>",
          "<p>各音を聞いた後、3つの項目を評価します。<b>評価するのはソプラノの歌（声）だけです。</b>オーケストラの伴奏は判断に含めないでください。回答は1〜5から選びます。</p>"
          "<p><b>質問1. 方向 — 歌は歌手の位置から聞こえましたか。</b><br>歌が聞こえた位置が、舞台上の歌手とスピーカーの間のどのあたりだったかを選びます。歌手の位置なら5、スピーカー側なら1、その間なら近さに応じて2〜4を選びます。<br>左・右の席からは舞台が斜めに見えます。<b>今座っている席から見た歌手の位置</b>を基準に判断してください。<br>位置の判断が難しかった場合は、最も近いと感じた数字を選んだうえで、<b>「判断が難しかった」</b>にも印を付けてください。</p>"
-         "<p><b>質問2. 音色 — 基準音と比べて、声は自然でしたか。</b><br>各席で最初に聞いた基準音（拡声していない音）と比べて、声が二重に聞こえる、こだまのように聞こえるなど、不自然な点があったかを判断します。音の大きさは判断に含めないでください。</p>"
+         "<p><b>質問2. 音色 — 基準音と比べて、声は自然でしたか。</b><br>各席で最初に聞いた基準音（拡声していない音）と比べて、声に不自然な点があったかを判断します。音の大きさは判断に含めないでください。1または2を選ぶと理由を書く欄が表示され、記入すると次へ進めます。</p>"
          "<p><b>質問3. 安定性 — 歌は一点にはっきりまとまって聞こえましたか。</b><br>音が<b>どこから聞こえたかとは関係なく</b>、一点にはっきりまとまっていたかを判断します。二つに分かれたり、広くにじんだりして聞こえた場合は低く評価します。</p>"
          "<table class='grid'><tr><th></th><th>一点にまとまる<br>（質問3 高い）</th><th>分かれる・にじむ<br>（質問3 低い）</th></tr><tr><th>歌手の位置<br>（質問1 高い）</th><td>歌手の位置にはっきり聞こえる</td><td>おおむね歌手側だが、分かれたりにじんだりする</td></tr><tr><th>スピーカー側<br>（質問1 低い）</th><td>スピーカー側にはっきり聞こえる</td><td>スピーカー側で分かれたりにじんだりする</td></tr></table>"
          "<p>例えば、歌が<b>スピーカー側からはっきり</b>聞こえた場合は、質問1を低く、質問3を高く評価します。</p>",
          "<p>After each sound, you will answer three questions. <b>Rate only the soprano's singing (voice).</b> Do not take the orchestral accompaniment into account. Each answer is a number from 1 to 5.</p>"
          "<p><b>Question 1. Direction — Did the singing come from the singer's position?</b><br>Choose where, between the singer on stage and the loudspeaker, the singing seemed to come from: 5 for the singer's position, 1 for the loudspeaker, and 2–4 for positions in between.<br>From the left and right seats the stage is seen at an angle. Judge relative to <b>where the singer is as seen from the seat you are in now</b>.<br>If the position was hard to judge, choose the number that seemed closest and also tick <b>'Hard to judge'</b>.</p>"
-         "<p><b>Question 2. Timbre — Compared with the reference, did the voice sound natural?</b><br>Compared with the reference sound you heard first at each seat (the sound without amplification), judge whether anything sounded unnatural, for example the voice sounding doubled or echo-like. Do not take loudness into account.</p>"
+         "<p><b>Question 2. Timbre — Compared with the reference, did the voice sound natural?</b><br>Compared with the reference sound you heard first at each seat (the sound without amplification), judge whether anything about the voice sounded unnatural. Do not take loudness into account. If you choose 1 or 2, a box appears for the reason; you can go on once you have written it.</p>"
          "<p><b>Question 3. Stability — Did the singing sound clearly gathered at one point?</b><br><b>Regardless of where it came from</b>, judge whether the sound was clearly gathered at one point. If it split in two or was spread widely, rate it low.</p>"
          "<table class='grid'><tr><th></th><th>At one point<br>(Q3 high)</th><th>Split / spread<br>(Q3 low)</th></tr><tr><th>Singer's position<br>(Q1 high)</th><td>Clearly at the singer</td><td>Mostly towards the singer, but splits or spreads</td></tr><tr><th>Loudspeaker<br>(Q1 low)</th><td>Clearly at the loudspeaker</td><td>Towards the loudspeaker, split or spread</td></tr></table>"
          "<p>For example, if the singing came <b>clearly from a loudspeaker</b>, rate Question 1 low and Question 3 high.</p>"),
@@ -107,7 +107,7 @@ T = {
  "qz": ("본 실험 전에, 질문의 뜻을 바르게 이해했는지 확인합니다. 각 상황에서 어떻게 답하면 되는지 골라 주십시오. 소리는 나오지 않습니다.", "本実験の前に、質問の意味を正しく理解しているかを確認します。それぞれの状況でどのように答えればよいかを選んでください。音は出ません。", "Before the main part, let us check that the questions are clear. For each situation, choose how you should answer. No sound is played."),
  "qz1": ("노래가 스피커 쪽에서 들렸지만, 한 점에 또렷하게 모여 있었습니다.", "歌はスピーカー側から聞こえましたが、一点にはっきりまとまっていました。", "The singing came from the loudspeaker, but it was clearly gathered at one point."),
  "qz2": ("노래가 가수 위치에서 들렸지만, 둘로 갈라지거나 넓게 번져 들렸습니다.", "歌は歌手の位置から聞こえましたが、二つに分かれたり、広くにじんだりして聞こえました。", "The singing came from the singer's position, but it split in two or was spread widely."),
- "qz3": ("기준음보다 소리가 조금 크게 들렸지만, 목소리가 겹치거나 메아리처럼 들리지는 않았습니다. 질문 2는?", "基準音より音が少し大きく聞こえましたが、声が二重やこだまのように聞こえることはありませんでした。このとき、質問2はどう答えますか。", "The sound was a little louder than the reference, but the voice did not sound doubled or echo-like. Question 2?"),
+ "qz3": ("기준음보다 소리가 조금 크게 들렸지만, 그 밖에 목소리에 부자연스러운 점은 없었습니다. 질문 2는?", "基準音より音が少し大きく聞こえましたが、それ以外に声の不自然な点はありませんでした。このとき、質問2はどう答えますか。", "The sound was a little louder than the reference, but nothing else about the voice sounded unnatural. Question 2?"),
  "qzHL": ("질문 1 낮게, 질문 3 높게", "質問1を低く、質問3を高く", "Question 1 low, Question 3 high"),
  "qzLH": ("질문 1 높게, 질문 3 낮게", "質問1を高く、質問3を低く", "Question 1 high, Question 3 low"),
  "qzHH": ("질문 1 높게, 질문 3 높게", "質問1を高く、質問3を高く", "Question 1 high, Question 3 high"),
@@ -116,14 +116,16 @@ T = {
  "qz3b": ("낮게 (소리가 커졌으므로)", "低く（音が大きくなったので）", "Low (because it was louder)"),
  "qz1why": ("질문 1은 위치(가수인지 스피커인지), 질문 3은 한 점에 모였는지를 묻습니다. 스피커 쪽이므로 질문 1은 낮게, 한 점에 모였으므로 질문 3은 높게 답합니다.", "質問1は位置（歌手かスピーカーか）、質問3は一点にまとまっていたかを問います。スピーカー側なので質問1は低く、一点にまとまっていたので質問3は高く答えます。", "Question 1 asks about position (singer or loudspeaker); Question 3 asks whether the sound was gathered at one point. It came from the loudspeaker, so Question 1 is low; it was at one point, so Question 3 is high."),
  "qz2why": ("가수 위치이므로 질문 1은 높게, 갈라지거나 번졌으므로 질문 3은 낮게 답합니다. 위치와 모임 정도는 따로 판단합니다.", "歌手の位置なので質問1は高く、分かれたりにじんだりしたので質問3は低く答えます。位置とまとまりは別々に判断します。", "It came from the singer, so Question 1 is high; it split or spread, so Question 3 is low. Position and gathering are judged separately."),
- "qz3why": ("소리의 크기는 질문 2에서 판단하지 않습니다. 겹침이나 메아리가 없었다면 높게 답합니다.", "音の大きさは質問2では判断しません。二重やこだまがなければ高く答えます。", "Loudness is not part of Question 2. If there was no doubling or echo, answer high."),
+ "qz3why": ("소리의 크기는 질문 2에서 판단하지 않습니다. 크기 말고 부자연스러운 점이 없었다면 높게 답합니다.", "音の大きさは質問2では判断しません。大きさ以外に不自然な点がなければ高く答えます。", "Loudness is not part of Question 2. If nothing apart from loudness sounded unnatural, answer high."),
+ "qzRef": ("평가 화면에서 답할 세 질문입니다. 아래 문제를 풀 때 참고하십시오(여기서는 답하지 않습니다).", "評価画面で答える3つの質問です。下の問題を解く際に参考にしてください（ここでは回答しません）。", "These are the three questions you will answer on the rating screen. Use them for the items below (no answers here)."),
  "qzCheck": ("확인", "確認", "Check"), "qzRetry": ("다시 확인", "もう一度確認", "Check again"),
  "trialHint": ("소리는 자동으로 재생됩니다. 들으면서 바로 답할 수 있고, {s}초 이상 들으면 다음으로 넘어갈 수 있습니다. 다시 들을 수도 있습니다.", "音は自動的に再生されます。再生中でも回答でき、{s}秒以上聞くと「次へ」を押せるようになります。もう一度聞くこともできます。", "The sound starts by itself. You can answer while listening and go on after {s} seconds. You may listen again."),
  "q1": ("질문 1. 방향: 노래가 가수 위치에서 들렸나요?", "質問1. 方向：歌は歌手の位置から聞こえましたか。", "Question 1. Direction: Did the singing come from the singer's position?"),
  "q1a": ("스피커 쪽에서 들렸다", "スピーカー側から聞こえた", "From the loudspeaker"), "q1b": ("가수 위치에서 들렸다", "歌手の位置から聞こえた", "From the singer"),
  "q1dk": ("판단하기 어려웠다", "判断が難しかった", "Hard to judge"),
+ "q2why": ("그 점수를 고른 이유를 적어 주세요", "その点数を選んだ理由を書いてください", "Please write why you chose this score"),
  "q2": ("질문 2. 음색: 기준음과 비교해 목소리가 자연스러웠나요?", "質問2. 音色：基準音と比べて、声は自然でしたか。", "Question 2. Timbre: Compared with the reference, did the voice sound natural?"),
- "q2a": ("겹치거나 메아리처럼 들렸다", "二重やこだまのように聞こえた", "Doubled or echo-like"), "q2b": ("자연스러웠다", "自然だった", "Natural"),
+ "q2a": ("부자연스러웠다", "不自然だった", "Unnatural"), "q2b": ("자연스러웠다", "自然だった", "Natural"),
  "q3": ("질문 3. 안정성: 노래가 한 점에 또렷하게 모여 들렸나요?", "質問3. 安定性：歌は一点にはっきりまとまって聞こえましたか。", "Question 3. Stability: Did the singing sound clearly gathered at one point?"),
  "q3a": ("갈라지거나 넓게 번졌다", "分かれたり、広くにじんだりした", "Split or spread"), "q3b": ("한 점에 또렷이 모였다", "一点にはっきりまとまった", "Clearly at one point"),
  "progress": ("{seat} 자리 · {n} / {of}", "{seat}の席 · {n} / {of}", "{seat} seat · {n} / {of}"),

@@ -1,4 +1,4 @@
-# 2차 파일럿 실험 사이트 문구 (한국어·日本語·English) — 초안 2026-11-24, 2026-11-25 갱신(척도 표기·소요 시간·좌석별 개수·평가 화면 디자인·문항 v0.3)
+# 2차 파일럿 실험 사이트 문구 (한국어·日本語·English) — 초안 2026-11-24, 2026-11-25 갱신(척도 표기·소요 시간·좌석별 개수·평가 화면 디자인·문항 v0.3), 2026-12-04 갱신(문항 v0.4: 질문 2의 1점 문구와 이유 기술, 이해 확인 화면의 질문 표시)
 
 참가자용 문구다. 한국어가 기준이고, 일본어는 참가자 안내문이므로 です・ます調로 썼다(논문용 だ・である調가 아님). 확성 = 拡声 = amplification.
 결정 사항: 평가 대상은 소프라노뿐이라고 밝힌다 / 질문 2에 "소리의 크기는 판단에 넣지 말 것"을 넣는다 / 기준음은 "확성하지 않은 소리"로 설명한다 / 5단계 척도는 1 = 최저, 5 = 최고이며 양 끝에만 문구를 둔다(3은 비워 둠, 2026-11-25).
@@ -88,7 +88,7 @@ After that, **do not change the volume** until the end of the experiment. Differ
 
 ---
 
-## 5. 평가 방법 / 評価の方法 / How to rate  (문항 v0.3, 2026-11-25)
+## 5. 평가 방법 / 評価の方法 / How to rate  (문항 v0.4, 2026-12-04)
 
 **KO**
 각 소리를 들은 뒤 세 가지를 평가합니다. **평가하는 것은 소프라노의 노래(목소리)뿐입니다.** 오케스트라 반주는 판단에 넣지 마십시오. 답은 1~5 중에서 고릅니다.
@@ -99,7 +99,7 @@ After that, **do not change the volume** until the end of the experiment. Differ
 위치를 판단하기 어려웠다면 가장 가깝다고 느낀 숫자를 고른 뒤 **'판단하기 어려웠다'**에도 표시해 주십시오.
 
 **질문 2. 음색 — 기준음과 비교해 목소리가 자연스러웠나요?**
-각 자리에서 처음 들은 기준음(확성하지 않은 소리)과 비교해, 목소리가 겹쳐 들리거나 메아리처럼 들리는 등 부자연스러운 점이 있었는지 판단합니다. 소리의 크기는 판단에 넣지 마십시오.
+각 자리에서 처음 들은 기준음(확성하지 않은 소리)과 비교해, 목소리에 부자연스러운 점이 있었는지 판단합니다. 소리의 크기는 판단에 넣지 마십시오. 1이나 2를 고르면 그 이유를 적는 칸이 나타나며, 적어야 다음으로 넘어갈 수 있습니다.
 
 **질문 3. 안정성 — 노래가 한 점에 또렷하게 모여 들렸나요?**
 소리가 **어디에서 들렸는지와 관계없이**, 한 점에 또렷하게 모여 있었는지를 판단합니다. 둘로 갈라지거나 넓게 번져 들렸다면 낮게 평가합니다.
@@ -120,7 +120,7 @@ After that, **do not change the volume** until the end of the experiment. Differ
 位置の判断が難しかった場合は、最も近いと感じた数字を選んだうえで、**「判断が難しかった」**にも印を付けてください。
 
 **質問2. 音色 — 基準音と比べて、声は自然でしたか。**
-各席で最初に聞いた基準音（拡声していない音）と比べて、声が二重に聞こえる、こだまのように聞こえるなど、不自然な点があったかを判断します。音の大きさは判断に含めないでください。
+各席で最初に聞いた基準音（拡声していない音）と比べて、声に不自然な点があったかを判断します。音の大きさは判断に含めないでください。1または2を選ぶと理由を書く欄が表示され、記入すると次へ進めます。
 
 **質問3. 安定性 — 歌は一点にはっきりまとまって聞こえましたか。**
 音が**どこから聞こえたかとは関係なく**、一点にはっきりまとまっていたかを判断します。二つに分かれたり、広くにじんだりして聞こえた場合は低く評価します。
@@ -141,7 +141,7 @@ From the left and right seats the stage is seen at an angle. Judge relative to *
 If the position was hard to judge, choose the number that seemed closest and also tick **'Hard to judge'**.
 
 **Question 2. Timbre — Compared with the reference, did the voice sound natural?**
-Compared with the reference sound you heard first at each seat (the sound without amplification), judge whether anything sounded unnatural, for example the voice sounding doubled or echo-like. Do not take loudness into account.
+Compared with the reference sound you heard first at each seat (the sound without amplification), judge whether anything about the voice sounded unnatural. Do not take loudness into account. If you choose 1 or 2, a box appears for the reason; you can go on once you have written it.
 
 **Question 3. Stability — Did the singing sound clearly gathered at one point?**
 **Regardless of where it came from**, judge whether the sound was clearly gathered at one point. If it split in two or was spread widely, rate it low.
@@ -164,26 +164,35 @@ For example, if the singing came **clearly from a loudspeaker**, rate Question 1
 | 문항 | 질문 | 1 | 5 |
 |---|---|---|---|
 | 질문 1. 방향 | 노래가 가수 위치에서 들렸나요? | 스피커 쪽에서 들렸다 | 가수 위치에서 들렸다 |
-| 질문 2. 음색 | 기준음과 비교해 목소리가 자연스러웠나요? | 겹치거나 메아리처럼 들렸다 | 자연스러웠다 |
+| 질문 2. 음색 | 기준음과 비교해 목소리가 자연스러웠나요? | 부자연스러웠다 | 자연스러웠다 |
 | 질문 3. 안정성 | 노래가 한 점에 또렷하게 모여 들렸나요? | 갈라지거나 넓게 번졌다 | 한 점에 또렷이 모였다 |
 
 | 項目 | 質問 | 1 | 5 |
 |---|---|---|---|
 | 質問1. 方向 | 歌は歌手の位置から聞こえましたか。 | スピーカー側から聞こえた | 歌手の位置から聞こえた |
-| 質問2. 音色 | 基準音と比べて、声は自然でしたか。 | 二重やこだまのように聞こえた | 自然だった |
+| 質問2. 音色 | 基準音と比べて、声は自然でしたか。 | 不自然だった | 自然だった |
 | 質問3. 安定性 | 歌は一点にはっきりまとまって聞こえましたか。 | 分かれたり、広くにじんだりした | 一点にはっきりまとまった |
 
 | Item | Question | 1 | 5 |
 |---|---|---|---|
 | Q1. Direction | Did the singing come from the singer's position? | From the loudspeaker | From the singer |
-| Q2. Timbre | Compared with the reference, did the voice sound natural? | Doubled or echo-like | Natural |
+| Q2. Timbre | Compared with the reference, did the voice sound natural? | Unnatural | Natural |
 | Q3. Stability | Did the singing sound clearly gathered at one point? | Split or spread | Clearly at one point |
 
 질문 1 아래에 체크박스 **'판단하기 어려웠다 / 判断が難しかった / Hard to judge'**. 체크해도 1~5 선택은 필수. 데이터 열 `q1_hard`(0/1).
 (화면에는 숫자 1~5를 원형 버튼으로 두고, 1의 문구는 버튼 왼쪽, 5의 문구는 오른쪽에 둔다. 2·3·4에는 문구 없음. '최저/최고' 표지와 평면도(미니맵)는 쓰지 않는다. 사후 질문 1·3도 같은 방식)
 
+질문 2에서 1이나 2를 고르면 바로 아래에 입력란 **'그 점수를 고른 이유를 적어 주세요 / その点数を選んだ理由を書いてください / Please write why you chose this score'**가 나타난다. 적어야 '다음'을 누를 수 있다. 3 이상으로 바꾸면 입력란은 사라지고 내용은 지워진다. 연습 시행과 숨은 기준음 시행도 같다. 데이터 열 `q2_reason`(시행 행, 자유 기술, 최대 500자. 연습 시행은 다른 응답과 마찬가지로 기록하지 않는다).
+이해 확인 화면(안내문 다음)에는 3문항 위에 질문 1·2·3의 질문과 양 끝 문구를 평가 화면과 같은 표현으로 적어 둔다(참고용, 선택할 수 없음).
+
+### 문항 v0.4 변경 (2026-12-04, 지도교원 최종 확인 의견)
+- 질문 2의 1점 문구를 "겹치거나 메아리처럼 들렸다"에서 **"부자연스러웠다 / 不自然だった / Unnatural"**로 바꿨다. 질문 문장과 5점 "자연스러웠다"는 그대로다. 안내문의 예시("겹쳐 들리거나 메아리처럼")와 이해 확인 3번 문항·해설의 같은 표현도 뺐다.
+- 질문 2에 대응하는 SAQI 속성은 **Naturalness**로 한다(Lindau et al., 2014, doi:10.3813/AAA.918778). 부자연스러움의 종류는 척도 문구로 미리 정하지 않고, 1·2점의 이유 기술(`q2_reason`)을 사후에 Comb filter coloration·Post-echoes 등으로 분류한다. 분류 기준은 데이터를 보기 전에 계획서에 적어 둔다. 이유 기술은 검정에 쓰지 않는다.
+- 질문 1(Horizontal direction), 질문 3(Ghost source + Localizability)은 바꾸지 않았다.
+- v0.3까지의 질문 2 응답(동작 확인 데이터)과는 1점 문구가 다르므로 합치지 않는다.
+
 ### 문항 정의의 근거와 변경 이력 (v0.3)
-- 대응하는 SAQI 속성(Lindau et al., 2014, doi:10.3813/AAA.918778): 질문 1 = Horizontal direction(기준 위치 대비 이동), 질문 2 = Comb filter coloration·Post-echoes(+ Naturalness, 기준음 대비), 질문 3 = Ghost source + Localizability. SAQI는 기준음 대비 평정을 원칙으로 하며 기준음은 명시 제시 또는 기억 속 기준을 허용한다.
+- 대응하는 SAQI 속성(Lindau et al., 2014, doi:10.3813/AAA.918778): 질문 1 = Horizontal direction(기준 위치 대비 이동), 질문 2 = Comb filter coloration·Post-echoes(+ Naturalness, 기준음 대비), 질문 3 = Ghost source + Localizability(질문 2의 대응은 v0.4에서 Naturalness로 바뀜. 위 절 참조). SAQI는 기준음 대비 평정을 원칙으로 하며 기준음은 명시 제시 또는 기억 속 기준을 허용한다.
 - 1차 파일럿 Q1(음상정위 방향의 명확함)에서 정의를 바꿨다: 질문 1은 가수–스피커 사이 위치, 명확함(갈라짐·번짐)은 질문 3으로 분리. 1차 Q1과 직접 비교하지 않는다.
 - 질문 3에서 "움직임"을 뺐다(대응하는 SAQI 속성을 확인하지 못함). 움직임은 사후 질문 2(불안정했을 때 어떻게 들렸나)에서만 묻는다.
 - 질문 1의 3은 "가수와 스피커 중간"이다. 판단 불가는 `q1_hard`로 따로 기록한다.
