@@ -80,7 +80,7 @@ label.dk input { width:14px; height:14px; margin:0; accent-color:#fff; }
 
 /* ---- card screens (2026-11-25, design A): blurred hall, dark card, monochrome ---- */
 body { color:#f2f2f2; background:#0d0d0f; }
-body:not(.immersive)::before { content:""; position:fixed; inset:-40px; z-index:-1; background:#111 url(img/seat_C.jpg) center 38% / cover; filter:blur(16px) brightness(.36); }
+body:not(.immersive)::before { content:""; position:fixed; inset:-40px; z-index:-1; background:#111 url(img/seat_C.jpg?v=2) center 38% / cover; filter:blur(16px) brightness(.36); }
 body:not(.immersive) #app { max-width:none; min-height:100vh; padding:76px 18px 48px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
 .prog { position:fixed; top:24px; left:50%; transform:translateX(-50%); display:flex; gap:32px; margin:0; padding:0; list-style:none; font-size:13px; color:rgba(255,255,255,.42); white-space:nowrap; }
 .prog .done { color:rgba(255,255,255,.72); } .prog .now { color:#fff; border-bottom:1px solid #fff; padding-bottom:3px; }

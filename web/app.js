@@ -18,7 +18,7 @@
   // Seat and trial screens are drawn over a full-window picture of the hall seen from the listener's seat
   // (img/seat_{L,C,R}.jpg, rendered offline from the CR3 model, see render/); every other screen is an ordinary card.
   let bg = null;
-  const seatPic = (seat) => `img/seat_${seat}.jpg`;
+  const seatPic = (seat) => `img/seat_${seat}.jpg?v=2`;   // v=2: larger PA cabinets (2026-12-04), so that no old picture comes from the browser cache
   // Card screens: blurred hall behind a dark card, with the stage of the session on top.
   const STAGE = { consent: 0, rules: 0, headphones: 0, lrcheck: 0, volume: 0, instructions: 1, quiz: 1, practiceIntro: 2, practiceEnd: 2, seat: 3, trial: 3, break: 3, post: 4, end: 4 };
   const WIDE = { instructions: 1, quiz: 1, post: 1 };
