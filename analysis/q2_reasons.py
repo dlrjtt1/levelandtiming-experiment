@@ -1,19 +1,23 @@
 """Classification of the reasons written for Question 2 = 1 or 2 (column q2_reason, pilot2-1.1). Rule fixed for the OSF
 pre-registration (2026-12-04):
 - every reason attached to a Q2 score of 1 or 2 is coded with the fixed list in q2_codes.py (several codes allowed);
-- the experimenter codes all of them blind to condition, seat and participant (export gives neutral ids in random order);
-- a lab colleague who did not take part codes a random 20 % (at least 30, all if fewer than 30) independently;
-- per code, Cohen's kappa (present / absent) and percent agreement are reported; codes with kappa < 0.60 are not
-  interpreted by condition;
-- the experimenter's codes are final; results are code frequencies per seat x ITDG x level ratio, with no tests.
+- one coder, the experimenter, codes all of them blind to condition, seat and participant (export gives neutral ids in
+  random order; key.csv is not opened until the first coding and the recoding are both finished);
+- at least two weeks after finishing, the same coder codes a random 20 % again (at least 30, all if fewer than 30) without
+  looking at the first coding;
+- per code, Cohen's kappa (present / absent) and percent agreement between the two codings (intra-coder agreement) are
+  reported; codes with kappa < 0.60 are reported as frequencies only, not interpreted by condition;
+- the first coding is final; differences in the recoding are not corrected (no consensus step), only reported as agreement;
+  results are code frequencies per seat x ITDG x level ratio, with no tests.
 Sessions are those of the main analysis: load.py, clean() and exclusion criteria A-E of run_analysis.py, unchanged.
 
   python analysis/q2_reasons.py export --sheet trials.csv sessions.csv --since 2026-12-14 --seed 20261214 --out q2c/
-      -> q2c/coder1.csv (experimenter: all reasons), q2c/coder2.csv (colleague: subset), q2c/coding_guide.txt
-         q2c/key.csv (id -> session, trial, condition: NOT for the coders), q2c/export_info.json (seed, counts, settings)
-  python analysis/q2_reasons.py agree q2c/coder1_done.csv q2c/coder2_done.csv --out q2c/
-      -> q2c/agreement.csv (per code: n, both 1, both 0, disagree, percent agreement, kappa, interpret), q2c/disagreements.csv
-  python analysis/q2_reasons.py tally q2c/coder1_done.csv q2c/key.csv --agreement q2c/agreement.csv --out q2c/
+      -> q2c/code.csv (first coding: all reasons), q2c/recode.csv (recoding: subset, own order), q2c/coding_guide.txt
+         q2c/key.csv (id -> session, trial, condition: not opened before both codings are done), q2c/export_info.json
+  python analysis/q2_reasons.py agree q2c/code_done.csv q2c/recode_done.csv --out q2c/
+      -> q2c/agreement.csv (per code: n, both 1, both 0, only first, only recode, percent agreement, kappa, interpret),
+         q2c/disagreements.csv; warns (does not stop) if the recoding looks less than two weeks after the first coding
+  python analysis/q2_reasons.py tally q2c/code_done.csv q2c/key.csv --agreement q2c/agreement.csv --out q2c/
       -> q2c/tally_<mode>.csv and q2c/tally.md: code counts per mode x seat x ITDG x level ratio (hidden references apart)
 """
 import argparse, json, math, os, sys, datetime
@@ -23,7 +27,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import load
 from run_analysis import clean, screen
-from q2_codes import CODES, COLS, NAME, KAPPA_MIN, SECOND_FRACTION, SECOND_MIN, guide_text
+from q2_codes import CODES, COLS, NAME, KAPPA_MIN, RECODE_FRACTION, RECODE_MIN, RECODE_MIN_DAYS, guide_text
 
 
 def _main_sample(a):
@@ -54,12 +58,12 @@ def export(a):
     sheet = pd.DataFrame({"id": r["id"], "reason": r["q2_reason"].astype(str).str.strip()})
     for c in COLS:
         sheet[c] = ""
-    sheet.to_csv(os.path.join(a.out, "coder1.csv"), index=False, encoding="utf-8-sig")       # -sig: opens correctly in Excel
-    n2 = len(r) if len(r) <= SECOND_MIN else max(SECOND_MIN, math.ceil(SECOND_FRACTION * len(r)))
+    sheet.to_csv(os.path.join(a.out, "code.csv"), index=False, encoding="utf-8-sig")       # -sig: opens correctly in Excel
+    n2 = len(r) if len(r) <= RECODE_MIN else max(RECODE_MIN, math.ceil(RECODE_FRACTION * len(r)))
     pick = np.sort(rng.choice(len(r), size=n2, replace=False)) if n2 < len(r) else np.arange(len(r))
     sub = sheet.iloc[pick]
-    sub = sub.iloc[rng.permutation(len(sub))]           # own random order, so the subset is not in the experimenter's order
-    sub.to_csv(os.path.join(a.out, "coder2.csv"), index=False, encoding="utf-8-sig")
+    sub = sub.iloc[rng.permutation(len(sub))]           # own random order, so the recoding does not follow the first coding
+    sub.to_csv(os.path.join(a.out, "recode.csv"), index=False, encoding="utf-8-sig")
     lang = s_all.set_index("session_id")["lang"] if "lang" in s_all else pd.Series(dtype=object)
     key = r[["id", "session_id", "pid", "mode", "index", "block", "seat", "rep", "file", "hidden", "itdg_ms", "level_ratio_db", "q2"]].copy()
     key["lang"] = key["session_id"].map(lang)
@@ -67,10 +71,11 @@ def export(a):
     key.to_csv(os.path.join(a.out, "key.csv"), index=False, encoding="utf-8-sig")
     open(os.path.join(a.out, "coding_guide.txt"), "w", encoding="utf-8").write(guide_text())
     meta = dict(created=datetime.datetime.now().astimezone().isoformat(timespec="seconds"), seed=a.seed, version=a.version,
-                since=a.since, all_listeners=bool(a.all_listeners), reasons=len(r), second_coder=int(n2),
+                since=a.since, all_listeners=bool(a.all_listeners), reasons=len(r), recode=int(n2), recode_min_days=RECODE_MIN_DAYS,
                 q2_low_without_reason=missing, sample=info, codes=COLS)
     json.dump(meta, open(os.path.join(a.out, "export_info.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"{len(r)} reasons -> coder1.csv; {n2} -> coder2.csv; key.csv is not for the coders (seed {a.seed})")
+    print(f"{len(r)} reasons -> code.csv; {n2} -> recode.csv (code it at least {RECODE_MIN_DAYS} days after code.csv is finished, "
+          f"without looking at code.csv); do not open key.csv before both are done (seed {a.seed})")
     if missing:
         print(f"warning: {missing} trials with Q2 = 1 or 2 have no reason", file=sys.stderr)
 
@@ -95,7 +100,7 @@ def _read_coded(path):
 
 
 def cohen_kappa(x, y):
-    """Cohen's kappa for two binary ratings; NaN when chance agreement is 1 (both coders used one value only)."""
+    """Cohen's kappa for two binary ratings; NaN when chance agreement is 1 (both codings used one value only)."""
     x, y = np.asarray(x), np.asarray(y)
     po = float(np.mean(x == y))
     p1, p2 = x.mean(), y.mean()
@@ -103,39 +108,61 @@ def cohen_kappa(x, y):
     return po, (np.nan if pe >= 1 else (po - pe) / (1 - pe))
 
 
+def _check_interval(a):
+    """Warning only: was the recoding finished at least RECODE_MIN_DAYS after the first coding (file times; export time)?
+    File times change when files are copied, so this is a reminder, not a check that can be relied on."""
+    day = 86400
+    t_first = (datetime.datetime.fromisoformat(a.first_done).timestamp() if a.first_done else os.path.getmtime(a.first))
+    t_re = os.path.getmtime(a.recode)
+    src = "--first-done" if a.first_done else "file time of " + os.path.basename(a.first)
+    info = a.info or os.path.join(os.path.dirname(os.path.abspath(a.first)), "export_info.json")
+    if os.path.exists(info):
+        created = datetime.datetime.fromisoformat(json.load(open(info, encoding="utf-8"))["created"]).timestamp()
+        if t_re - created < RECODE_MIN_DAYS * day:
+            print(f"warning: recoding saved {(t_re - created) / day:.1f} days after the export ({info}); the rule is at least "
+                  f"{RECODE_MIN_DAYS} days after the first coding is finished", file=sys.stderr)
+    else:
+        print(f"note: {info} not found; export time not checked", file=sys.stderr)
+    gap = (t_re - t_first) / day
+    if gap < RECODE_MIN_DAYS:
+        print(f"warning: recoding saved {gap:.1f} days after the first coding ({src}); the rule is at least {RECODE_MIN_DAYS} days. "
+              "File times change when files are copied: give --first-done YYYY-MM-DD if this is wrong", file=sys.stderr)
+
+
 def agree(a):
-    c1, b1 = _read_coded(a.coder1)
-    c2, b2 = _read_coded(a.coder2)
+    _check_interval(a)
+    c1, b1 = _read_coded(a.first)
+    c2, b2 = _read_coded(a.recode)
     ids = sorted(set(c1.index) & set(c2.index))
     if not ids:
-        sys.exit("no id coded by both")
+        sys.exit("no id in both codings")
     rows, dis = [], []
     for c in COLS:
         x, y = c1.loc[ids, c].values, c2.loc[ids, c].values
         po, k = cohen_kappa(x, y)
         rows.append(dict(code=c, attribute=NAME[c], n=len(ids), both_1=int(((x == 1) & (y == 1)).sum()), both_0=int(((x == 0) & (y == 0)).sum()),
-                         only_coder1=int(((x == 1) & (y == 0)).sum()), only_coder2=int(((x == 0) & (y == 1)).sum()),
+                         only_first=int(((x == 1) & (y == 0)).sum()), only_recode=int(((x == 0) & (y == 1)).sum()),
                          percent_agreement=round(100 * po, 1), kappa=(round(k, 3) if not np.isnan(k) else np.nan),
                          interpret=bool(not np.isnan(k) and k >= KAPPA_MIN)))
         for i, xi, yi in zip(ids, x, y):
             if xi != yi:
-                dis.append(dict(id=i, code=c, coder1=int(xi), coder2=int(yi)))
+                dis.append(dict(id=i, code=c, first=int(xi), recode=int(yi)))
     ag = pd.DataFrame(rows)
     os.makedirs(a.out, exist_ok=True)
     ag.to_csv(os.path.join(a.out, "agreement.csv"), index=False)
-    pd.DataFrame(dis, columns=["id", "code", "coder1", "coder2"]).to_csv(os.path.join(a.out, "disagreements.csv"), index=False)
-    print(f"{len(ids)} reasons coded by both (coder1 not coded: {len(b1)}, coder2 not coded: {len(b2)}; "
-          f"only in coder2: {len(set(c2.index) - set(c1.index))})")
-    print(ag[["code", "n", "both_1", "only_coder1", "only_coder2", "percent_agreement", "kappa", "interpret"]].to_string(index=False))
-    print(f"kappa < {KAPPA_MIN} or undefined (only one value used by both): not interpreted by condition. "
-          f"disagreements: {len(dis)} -> disagreements.csv")
+    pd.DataFrame(dis, columns=["id", "code", "first", "recode"]).to_csv(os.path.join(a.out, "disagreements.csv"), index=False)
+    print(f"{len(ids)} reasons in both codings (not coded: first {len(b1)}, recode {len(b2)}; "
+          f"only in the recoding: {len(set(c2.index) - set(c1.index))})")
+    print(ag[["code", "n", "both_1", "only_first", "only_recode", "percent_agreement", "kappa", "interpret"]].to_string(index=False))
+    print(f"intra-coder agreement. kappa < {KAPPA_MIN} or undefined (only one value used in both codings): frequencies only, "
+          f"not interpreted by condition. Differences: {len(dis)} -> disagreements.csv (reported, not corrected)")
 
 
 def tally(a):
-    c1, blank = _read_coded(a.coder1)
+    c1, blank = _read_coded(a.first)
     key = pd.read_csv(a.key, encoding="utf-8-sig")
     if blank:
-        sys.exit(f"{a.coder1}: {len(blank)} rows not coded ({blank[:10]}); the experimenter codes every reason")
+        sys.exit(f"{a.first}: {len(blank)} rows not coded ({blank[:10]}); every reason is coded in the first coding")
     d = key.merge(c1.reset_index(), on="id", how="inner")
     if len(d) != len(key):
         sys.exit(f"ids do not match: key {len(key)}, coded {len(c1)}, matched {len(d)}")
@@ -147,9 +174,9 @@ def tally(a):
     d["condition"] = np.where(d["hidden"] == 1, "hidden reference", "")
     os.makedirs(a.out, exist_ok=True)
     md = ["# Q2 reasons: code frequencies per condition", "",
-          f"Experimenter's codes (final). Counts are reasons (trials with Q2 = 1 or 2); one reason can have several codes. No tests.",
-          ("† = Cohen's kappa < 0.60 or undefined in the double-coded subset: not interpreted by condition." if a.agreement
-           else "No agreement file given: kappa not yet checked."), ""]
+          f"First coding (final). Counts are reasons (trials with Q2 = 1 or 2); one reason can have several codes. No tests.",
+          ("† = intra-coder Cohen's kappa < 0.60 or undefined in the recoded subset: frequencies only, not interpreted by condition." if a.agreement
+           else "No agreement file given: intra-coder kappa not yet checked."), ""]
     for mode, g in d.groupby("mode"):
         cond = g[g["hidden"] == 0].groupby(["seat", "itdg_ms", "level_ratio_db"])
         tab = cond[COLS].sum()
@@ -180,19 +207,22 @@ def tally(a):
 def main():
     ap = argparse.ArgumentParser(description="Q2 reason coding: export, agree, tally")
     sp = ap.add_subparsers(dest="cmd", required=True)
-    e = sp.add_parser("export", help="neutral ids in random order: coder sheets and key")
+    e = sp.add_parser("export", help="neutral ids in random order: coding sheets (code, recode) and key")
     g = e.add_mutually_exclusive_group(required=True)
     g.add_argument("--sheet", nargs=2, metavar=("TRIALS_CSV", "SESSIONS_CSV"))
     g.add_argument("--json", nargs="+")
     e.add_argument("--version", default="pilot2-1.1", help="site version ('' = all); same default as run_analysis.py")
     e.add_argument("--since", default="", metavar="YYYY-MM-DD", help="first day of data collection, as for run_analysis.py")
-    e.add_argument("--seed", type=int, required=True, help="random seed for the order, the ids and the second coder's subset")
+    e.add_argument("--seed", type=int, required=True, help="random seed for the order, the ids and the recoding subset")
     e.add_argument("--all-listeners", action="store_true", help="also excluded listeners (default: main analysis sample)")
     e.add_argument("--out", default="q2_coding")
-    a2 = sp.add_parser("agree", help="kappa and agreement per code")
-    a2.add_argument("coder1"); a2.add_argument("coder2"); a2.add_argument("--out", default="q2_coding")
+    a2 = sp.add_parser("agree", help="intra-coder kappa and agreement per code (first coding vs recoding)")
+    a2.add_argument("first", help="first coding (code.csv, filled in)"); a2.add_argument("recode", help="recoding (recode.csv, filled in)")
+    a2.add_argument("--info", default="", help="export_info.json (default: next to the first coding)")
+    a2.add_argument("--first-done", default="", metavar="YYYY-MM-DD", help="day the first coding was finished (default: its file time)")
+    a2.add_argument("--out", default="q2_coding")
     t = sp.add_parser("tally", help="code counts per seat x ITDG x level ratio")
-    t.add_argument("coder1"); t.add_argument("key"); t.add_argument("--agreement", default=""); t.add_argument("--out", default="q2_coding")
+    t.add_argument("first", help="first coding (final codes)"); t.add_argument("key"); t.add_argument("--agreement", default=""); t.add_argument("--out", default="q2_coding")
     a = ap.parse_args()
     {"export": export, "agree": agree, "tally": tally}[a.cmd](a)
 

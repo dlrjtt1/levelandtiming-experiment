@@ -35,14 +35,17 @@ CODES = [
 COLS = [c[0] for c in CODES]
 NAME = {c[0]: c[1] for c in CODES}
 KAPPA_MIN = 0.60          # codes with Cohen's kappa below this (or undefined) are not interpreted by condition
-SECOND_FRACTION, SECOND_MIN = 0.20, 30   # second coder: random 20 %, at least 30 reasons (all of them if fewer than 30)
+RECODE_FRACTION, RECODE_MIN = 0.20, 30   # recoding by the same coder: random 20 %, at least 30 reasons (all of them if fewer than 30)
+RECODE_MIN_DAYS = 14                     # the recoding starts at least two weeks after the first coding is finished
 
 
 def guide_text():
-    """Plain-text coding guide given to both coders together with their sheet."""
+    """Plain-text coding guide, used for the first coding and for the recoding."""
     lines = ["Coding guide for the reasons given for Question 2 = 1 or 2 (timbre: 'did the voice sound natural compared with the",
              "reference?'). Write 1 in every code column that the reason expresses and 0 in the others; a reason may get several",
              "codes. Fill every row. Code what the listener wrote, not what you think caused it.",
+             "code.csv: all reasons (first coding). recode.csv: a random subset, coded again at least two weeks after code.csv is",
+             "finished, without looking at code.csv. Do not open key.csv until both are finished. Differences are not corrected.",
              "Codes (SAQI, Lindau et al. 2014, https://doi.org/10.3813/AAA.918778; circumscriptions quoted, examples left out):", ""]
     for col, name, cat, d in CODES:
         lines.append(f"{col:15s} {name} [{cat}]: {d}")
