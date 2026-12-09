@@ -1,5 +1,6 @@
-"""Second, nastier stress test of the face-to-face (lab) page in headless Chrome.
+"""Second, nastier stress test of the page in headless Chrome (or Playwright's Chromium if Chrome is not installed).
 usage: python tools/stress_lab2.py [names...]     e.g.  python tools/stress_lab2.py slow tabs     (no names = all)
+       MODE=online python tools/stress_lab2.py ...   runs the online mode (headphone screen, code W..., no /sysvol)
 Everything is local: one in-process server plays the page server (web/ + /sysvol) AND the receiver (/exec), so the
 receiver can be slow, lie, hang or die, and the page server can die mid-session. Nothing reaches the real sheet.
 
@@ -27,6 +28,12 @@ ORIGIN = f"http://localhost:{PORT}"
 fail, notes = [], []
 SHOTS = "/tmp/stress2"; os.makedirs(SHOTS, exist_ok=True)
 ARGS = ["--autoplay-policy=no-user-gesture-required"]
+MODE = os.environ.get("MODE", "lab")
+if MODE not in ("lab", "online"):
+    sys.exit("MODE must be lab or online")
+LAB = MODE == "lab"
+PFX = "L" if LAB else "W"                                    # participant code prefix
+KEY = "levelandtiming_session_" + MODE                       # localStorage key of the saved session
 
 
 class World:
@@ -120,7 +127,7 @@ def ok(c, m):
 
 
 def url(debug=True, lang="ja", extra=""):
-    return f"{ORIGIN}/?mode=lab&lang={lang}" + ("&debug=1" if debug else "") + extra
+    return f"{ORIGIN}/?mode={MODE}&lang={lang}" + ("&debug=1" if debug else "") + extra
 
 
 def new_page(ctx, errs, u):
@@ -142,7 +149,22 @@ def step_type(p):
 def consent(p, pid=None):
     p.wait_for_selector("#ok"); p.check("#ok"); p.check("#age")
     p.click("#go")   # the code is assigned and read-only; the pid argument only labels the scenario
+    after_consent(p)
+
+
+def rules(p):
     p.wait_for_selector("#rok"); p.check("#rok"); p.click("#go")
+
+
+def headphones(p):
+    p.wait_for_selector("#hp"); p.fill("#hp", "stress test HD600"); p.check("#ok"); p.click("#go")
+
+
+def after_consent(p):
+    """Rules screen (both modes, since pilot2-1.1) and, online only, the headphone screen."""
+    rules(p)
+    if not LAB:
+        headphones(p)
 
 
 def lr_check(p):
@@ -180,6 +202,8 @@ def answer_trial(p):
     p.wait_for_selector("input[name=q1]:not([disabled])", timeout=20000)
     for q in ("q1", "q2", "q3"):
         p.click(f"label:has(input[name={q}][value='{random.randint(1, 5)}'])")
+    if p.is_visible("#q2r") and not p.input_value("#q2r").strip():   # Q2 = 1 or 2: a reason is required (questions v0.4)
+        p.fill("#q2r", "stress test reason")
     p.wait_for_selector("#go:not([disabled])", timeout=20000); p.click("#go")
 
 
@@ -221,8 +245,16 @@ def received():
     return sorted(t["index"] for c in W.posts for t in c["trials"])
 
 
+def launch(pw, args):
+    """Chrome if it is installed, else Playwright's own Chromium (e.g. a Mac with only Brave: `python -m playwright install chromium`)."""
+    try:
+        return pw.chromium.launch(channel="chrome", args=args)
+    except Exception:
+        return pw.chromium.launch(args=args)
+
+
 def browser(pw, **k):
-    b = pw.chromium.launch(channel="chrome", args=ARGS)
+    b = launch(pw, ARGS)
     return b, b.new_context(viewport=k.pop("viewport", {"width": 1440, "height": 900}), **k)
 
 
@@ -332,7 +364,8 @@ def dblvol(pw):
     p.wait_for_timeout(900)
     p.dblclick("#go"); p.wait_for_timeout(1500)
     ok(step_type(p) == "instructions", f"double click on 'volume set' with a slow /sysvol lands on the instructions (now: {step_type(p)})")
-    ok(state(p)["session"].get("volume_system") == 55, "volume_system recorded")
+    if LAB:
+        ok(state(p)["session"].get("volume_system") == 55, "volume_system recorded")
     ok(not errs, f"dblvol: no page errors {errs[:2]}"); b.close()
 
 
@@ -383,7 +416,7 @@ def inputs(pw):
     p = new_page(ctx, errs, url(extra="&pid=" + quote(EVIL))); p.wait_for_selector("#pid"); p.wait_for_timeout(300)
     ok(p.evaluate("window.__pwned") is None and p.query_selector("#app img") is None, "code from the URL cannot inject HTML into the consent screen")
     ok(p.query_selector("#go") is not None and p.query_selector("#age") is not None, "consent screen intact with a hostile ?pid=")
-    ok(p.eval_on_selector("#pid", "e => e.readOnly") and p.input_value("#pid").startswith("L"), "code field is read-only and ?pid= is ignored")
+    ok(p.eval_on_selector("#pid", "e => e.readOnly") and p.input_value("#pid").startswith(PFX), "code field is read-only and ?pid= is ignored")
     try:
         p.fill("#pid", "=HYPERLINK(1)", timeout=1500); typed = True
     except Exception:
@@ -392,7 +425,8 @@ def inputs(pw):
     p.evaluate("document.querySelector('#pid').value = 'Kim Minsu'")   # even if the field is changed with developer tools
     p.check("#ok"); p.check("#age"); p.click("#go")
     pid = state(p)["session"]["pid"]
-    ok(re.fullmatch(r"L[0-9A-F]{6}", pid) is not None, f"stored code is the assigned one, not the field content (stored: {pid!r})")
+    after_consent(p)
+    ok(re.fullmatch(PFX + r"[0-9A-F]{6}", pid) is not None, f"stored code is the assigned one, not the field content (stored: {pid!r})")
     lr_check(p); volume(p, typed="<b>62%</b> \"x\""); instructions_quiz(p)
     long = "あ" * 5000 + "</textarea><script>window.__pwned=3</script>"
 
@@ -450,7 +484,7 @@ def corrupt(pw):
     b, _ = browser(pw)
     for name, val in cases.items():
         ctx = b.new_context(); errs = []
-        ctx.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('levelandtiming_session_lab', %s); }" % json.dumps(val))
+        ctx.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('%s', %s); }" % (KEY, json.dumps(val)))
         p = new_page(ctx, errs, url()); p.wait_for_timeout(700)
         if p.query_selector("#y"):
             p.click("#y"); p.wait_for_timeout(700)
@@ -513,7 +547,11 @@ def sizes(pw):
             if ty == "end":
                 break
             if ty == "consent":
-                consent(p, "LSIZE")
+                p.wait_for_selector("#ok"); p.check("#ok"); p.check("#age"); p.click("#go")
+            elif ty == "rules":
+                rules(p)
+            elif ty == "headphones":
+                headphones(p)
             elif ty == "lrcheck":
                 lr_check(p)
             elif ty == "volume":
@@ -541,10 +579,16 @@ def monkey_run(pw, debug, seconds, seed):
     rnd = random.Random(seed)
     b, ctx = browser(pw, viewport={"width": 1280, "height": 760}); errs = []
     # watch from inside the page (every 2 ms): a step may only follow a user input, and one input may move one step
-    ctx.add_init_script("""(() => { let ev = 0, last = null, lastEv = -1; const bad = () => JSON.parse(sessionStorage.getItem('__viol') || '[]');
-      for (const k of ['click', 'keydown', 'change', 'input']) addEventListener(k, () => { ev++; }, true);
+    # Two separate single clicks about 12 ms apart (detail = 1 each, e.g. on the one button of the practice-end and break
+    # screens) can both land before the next 2 ms sample: two steps with two separate clicks between them is allowed.
+    # A double click is one click with detail 1 and one with detail 2, so it is counted once and still caught.
+    ctx.add_init_script("""(() => { let ev = 0, ck = 0, last = null, lastEv = -1, lastCk = 0; const bad = () => JSON.parse(sessionStorage.getItem('__viol') || '[]');
+      for (const k of ['click', 'keydown', 'change', 'input']) addEventListener(k, (e) => { ev++; if (k === 'click' && e.detail <= 1) ck++; }, true);
       setInterval(() => { const s = window.__p2 && window.__p2.state(); if (!s) return; const i = s.idx;
-        if (last !== null && i !== last) { if (i !== last + 1 || ev === lastEv) { const v = bad(); v.push([last, i, ev === lastEv ? 'no input between' : 'jump']); sessionStorage.setItem('__viol', JSON.stringify(v)); } lastEv = ev; }
+        if (last !== null && i !== last) {
+          const twoClicks = i === last + 2 && ck - lastCk >= 2;
+          if ((i !== last + 1 && !twoClicks) || ev === lastEv) { const v = bad(); v.push([last, i, ev === lastEv ? 'no input between' : 'jump', ck - lastCk]); sessionStorage.setItem('__viol', JSON.stringify(v)); }
+          lastEv = ev; lastCk = ck; }
         last = i; }, 2); })();""")
     u = url(debug=debug); p = new_page(ctx, errs, u)
     t_end = time.time() + seconds; acts = 0; reloads = 0; last_idx = -1; jumps = []; helped = 0; last_move = time.time()
@@ -587,6 +631,10 @@ def monkey_run(pw, debug, seconds, seed):
                     try:
                         if ty == "consent":
                             consent(p)
+                        elif ty == "rules":
+                            rules(p)
+                        elif ty == "headphones":
+                            headphones(p)
                         elif ty == "lrcheck":
                             lr_check(p)
                         elif ty == "volume":
@@ -631,12 +679,18 @@ def monkey_run(pw, debug, seconds, seed):
     ok(not short, f"{tag}: no trial stored with less than {mn} s of listening {short[:5]}")
     ok(all(t["plays"] >= 1 and t["rt_s"] > 0 for t in tr), f"{tag}: plays >= 1 and response time > 0 in every trial")
     ses = S["session"]
+    types = p.evaluate("window.__p2.steps().map((s) => s.type)")
+    i_vol, i_quiz = types.index("volume"), types.index("quiz")   # lab: 3 and 5 (consent, rules, lrcheck, volume, instructions, quiz); online: 4 and 6
     if S["idx"] > 0:
         ok(bool(ses.get("consent_at")) and bool(ses.get("pid")) and re.fullmatch(r"[\w-]+", ses["pid"], re.A) is not None, f"{tag}: past the consent screen only with consent and a clean code ({ses.get('pid')!r})")
-    if S["idx"] > 2:
+    if S["idx"] > i_vol and LAB:                              # online the volume note is optional
         ok(bool(ses.get("volume_setting")), f"{tag}: past the volume screen only with a volume setting ({ses.get('volume_setting')!r})")
-    if S["idx"] > 4:
+    if S["idx"] > i_quiz:
         ok(ses.get("quiz_attempts", 0) >= 1, f"{tag}: past the quiz only after passing it")
+    if S["idx"] > types.index("rules"):
+        ok(bool(ses.get("rules_at")), f"{tag}: past the rules screen only after ticking it")
+    wrong = [(t["index"], t["q2"], t.get("q2_reason")) for t in tr if bool(str(t.get("q2_reason") or "").strip()) != (t["q2"] <= 2)]
+    ok(not wrong, f"{tag}: q2_reason filled exactly when Q2 is 1 or 2 {wrong[:5]}")
     got = received()
     ok(len(got) == len(set(got)) and set(got) <= set(range(1, len(tr) + 1)), f"{tag}: receiver has no doubled or unknown trial ({len(got)} rows)")
     if p.query_selector("#dl"):
@@ -664,7 +718,7 @@ with sync_playwright() as pw:
             ALL[name](pw)
         except Exception as e:
             ok(False, f"{name} crashed: {e!r}"[:400])
-print("\nnotes:"); [print(" -", n) for n in notes]
+print(f"\nmode: {MODE}\nnotes:"); [print(" -", n) for n in notes]
 print("FAILED: %d" % len(fail) if fail else "stress test 2 passed")
 for f in fail:
     print("  x", f[:200])

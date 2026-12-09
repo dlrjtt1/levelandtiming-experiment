@@ -29,8 +29,10 @@ sheet keeps the two apart in the column `mode`, and seat orders are balanced sep
 - Seat and trial screens are see-through panels over a full-window picture of the hall seen from the listener's seat
   (`web/img/seat_{L,C,R}.jpg`, ear position and head direction as in the BRIRs, 94° horizontal view). See "Seat pictures".
 - `tools/test_design.js` checks of the order logic (`node tools/test_design.js`).
-- `tools/smoke_test.py` full run in headless Chrome, online and lab mode (`python tools/smoke_test.py`).
-- `tools/stress_lab.py`, `tools/stress_lab2.py` stress tests of the lab page: odd participant behaviour (double clicks, reloads, two tabs, random input for a whole session), a receiver that is down, slow, silent or answers `ok:false`, a page server that dies mid-block, blocked storage, damaged saved sessions, small windows. Nothing reaches the real sheet.
+- `tools/smoke_test.py` full run, online and lab mode (`python tools/smoke_test.py`). The receiver is answered by the test in
+  both modes, so no test session reaches the real sheet.
+- `tools/stress_lab.py`, `tools/stress_lab2.py` stress tests of the page: odd participant behaviour (double clicks, reloads, two tabs, random input for a whole session), a receiver that is down, slow, silent or answers `ok:false`, a page server that dies mid-block, blocked storage, damaged saved sessions, small windows. Nothing reaches the real sheet. `stress_lab2.py` runs the lab mode by default and the online mode with `MODE=online python tools/stress_lab2.py` (headphone screen, code W…, no Mac volume check).
+- The three tools use Google Chrome if it is installed, otherwise Playwright's own Chromium (`python -m playwright install chromium` once, e.g. on a Mac with only Brave). They follow the pilot2-1.1 screens: rules screen after consent, and a reason typed whenever Q2 is 1 or 2.
 - `tools/results_to_csv.py` downloaded result files -> `sessions.csv`, `trials.csv`.
 
 ## Audio

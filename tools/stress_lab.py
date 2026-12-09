@@ -21,6 +21,14 @@ fail, notes = [], []
 SHOTS = "/tmp/stress"; os.makedirs(SHOTS, exist_ok=True)
 
 
+def launch(pw, args):
+    """Chrome if it is installed, else Playwright's own Chromium (e.g. a Mac with only Brave: `python -m playwright install chromium`)."""
+    try:
+        return pw.chromium.launch(channel="chrome", args=args)
+    except Exception:
+        return pw.chromium.launch(args=args)
+
+
 def ok(c, m):
     print(("ok   " if c else "FAIL ") + m)
     if not c:
@@ -95,6 +103,8 @@ def answer_trial(p, early_check=False, double=False):
     p.wait_for_selector("input[name=q1]:not([disabled])", timeout=20000)
     for q in ("q1", "q2", "q3"):
         p.click(f"label:has(input[name={q}][value='{random.randint(1, 5)}'])")
+    if p.is_visible("#q2r"):                  # Q2 = 1 or 2: a reason is required before "next" opens (questions v0.4)
+        p.fill("#q2r", "stress test reason")
     if early_check:
         ok(p.is_disabled("#go"), "trial: next stays locked before the minimum listening time")
     p.wait_for_selector("#go:not([disabled])", timeout=20000)
@@ -129,7 +139,7 @@ def step_until_trial_or_end(p):
 
 def s1(pw):
     print("\n== S1 full lab run with odd behaviour ==")
-    b = pw.chromium.launch(channel="chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    b = launch(pw, ["--autoplay-policy=no-user-gesture-required"])
     ctx = b.new_context(viewport={"width": 1440, "height": 900}); mock = Mock(); mock.attach(ctx); errs = []
     url = BASE + ("&debug=1" if QUICK else "")
     p = new_page(ctx, errs, url)
@@ -196,7 +206,7 @@ def s1(pw):
 
 def s2(pw):
     print("\n== S2 a sound file is missing ==")
-    b = pw.chromium.launch(channel="chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    b = launch(pw, ["--autoplay-policy=no-user-gesture-required"])
     ctx = b.new_context(viewport={"width": 1280, "height": 720}); mock = Mock(); mock.attach(ctx); errs = []
     broken = {"on": True}
     ctx.route("**/audio/lab/practice/practice2*", lambda r: r.fulfill(status=404, body="") if broken["on"] else r.continue_())
@@ -215,7 +225,7 @@ def s2(pw):
 
 def s3(pw):
     print("\n== S3 resume prompt -> start over ==")
-    b = pw.chromium.launch(channel="chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    b = launch(pw, ["--autoplay-policy=no-user-gesture-required"])
     ctx = b.new_context(); mock = Mock(); mock.attach(ctx); errs = []
     p = new_page(ctx, errs, BASE + "&debug=1")
     consent(p, "LSTRESS3"); sid = state(p)["session"]["session_id"]
@@ -229,7 +239,7 @@ def s3(pw):
 
 def s4(pw):
     print("\n== S4 receiver down at the end ==")
-    b = pw.chromium.launch(channel="chrome", args=["--autoplay-policy=no-user-gesture-required"])
+    b = launch(pw, ["--autoplay-policy=no-user-gesture-required"])
     ctx = b.new_context(accept_downloads=True); mock = Mock(); mock.attach(ctx); errs = []
     mock.down = True
     p = new_page(ctx, errs, BASE + "&debug=1")

@@ -1,4 +1,5 @@
-"""End-to-end run of the page in headless Chrome (debug mode: 2 trials per repetition).
+"""End-to-end run of the page in headless Chrome or Chromium (debug mode: 2 trials per repetition). The receiver
+(script.google.com) is answered by the test in both modes: nothing reaches the real sheet.
 usage: python tools/smoke_test.py   (serves web/ itself; needs playwright; uses web/audio_test/{main,practice}/*.wav if that folder exists, otherwise the real stimuli)"""
 import json, os, subprocess, sys, time, random
 from playwright.sync_api import sync_playwright
@@ -7,10 +8,16 @@ srv = subprocess.Popen([sys.executable, "-m", "http.server", "8765", "--director
 fail = []
 def ok(c, m):
     if not c: fail.append(m); print("FAIL", m)
+def launch(pw, args):
+    """Chrome if it is installed, else Playwright's own Chromium (e.g. a Mac with only Brave: `python -m playwright install chromium`)."""
+    try:
+        return pw.chromium.launch(channel="chrome", args=args)
+    except Exception:
+        return pw.chromium.launch(args=args)
 def run(pw, mode, lang, shots):
-    b = pw.chromium.launch(channel="chrome", args=["--autoplay-policy=no-user-gesture-required"]); p = b.new_page(viewport={"width": 1440, "height": 900})
+    b = launch(pw, ["--autoplay-policy=no-user-gesture-required"]); p = b.new_page(viewport={"width": 1440, "height": 900})
     errs = []; p.on("pageerror", lambda e: errs.append(str(e))); posted = []
-    if mode == "lab":
+    if True:   # both modes: the receiver is answered here, so no test session reaches the real sheet
         p.route("https://script.google.com/**", lambda r: (posted.append(json.loads(r.request.post_data)), r.fulfill(json={"ok": True, "stored": 0}, headers={"Access-Control-Allow-Origin": "*"})) if r.request.method == "POST" else r.fulfill(json={"order": "RCL"}, headers={"Access-Control-Allow-Origin": "*"}))
     p.goto(f"http://localhost:8765/?mode={mode}&debug=1&lang={lang}" + ("&audiobase=audio_test&ext=wav" if os.path.isdir(os.path.join(root, "audio_test")) else "") + ("&order=LRC" if mode == "online" else ""))
     click = lambda s: p.click(s, timeout=20000)
@@ -95,7 +102,8 @@ def run(pw, mode, lang, shots):
         ok("headphone" not in S["session"], "lab: no headphone screen")
     else:
         ok(S["session"]["seat_order"] == "LRC" and S["session"]["headphone"] == "Test HD600", "online: order from url, headphone stored")
-        ok("warn" in (p.get_attribute("p.warn", "class") or ""), "online without endpoint: failure message with download")
+        ok(p.query_selector("p.warn") is None, "online: end screen shows no failure message (mock receiver answered)")
+        got = [t["index"] for c in posted for t in c["trials"]]; ok(got == list(range(1, 13)) and posted[-1]["final"], f"online: every trial posted exactly once to the mock receiver ({got})")
         ok(S["session"]["pid"] in p.inner_text(".code") and S["session"]["pid"].startswith("W"), "end screen shows the participant code (" + p.inner_text(".code") + " / pid " + str(p.evaluate("window.__p2.state().session.pid")) + ")")
         with p.expect_download() as d: click("#dl")
         ok(len(json.load(open(d.value.path()))["trials"]) == 12, "download holds the 12 trials")
