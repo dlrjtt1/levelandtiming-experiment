@@ -72,14 +72,43 @@
     try { const r = await fetch("sysvol", { cache: "no-store" }); if (!r.ok) return null; const x = await r.json(); return typeof x.volume === "number" ? (x.muted ? 0 : x.volume) : null; } catch (e) { return null; }
   }
   const url = (kind, file) => `${M.audioBase}/${kind}/${encodeURIComponent(file)}.${M.ext}`;
+  const fetchRaw = (kind, file) => fetch(url(kind, file)).then((r) => { if (!r.ok) throw new Error(r.status + " " + url(kind, file)); return r.arrayBuffer(); });
   function load(kind, file) {
     const k = kind + "/" + file;
     if (!buffers.has(k)) {
-      const p = fetch(url(kind, file)).then((r) => { if (!r.ok) throw new Error(r.status + " " + url(kind, file)); return r.arrayBuffer(); })
-        .then((b) => new Promise((res, rej) => ac().decodeAudioData(b, res, () => rej(new Error("decode " + url(kind, file))))));
+      const pre = raw.get(k); raw.delete(k);   // fetched ahead in the background (prefetchNext): decoded only now
+      const bytes = pre ? pre.then((b) => b || fetchRaw(kind, file)) : fetchRaw(kind, file);
+      const p = bytes.then((b) => new Promise((res, rej) => ac().decodeAudioData(b, res, () => rej(new Error("decode " + url(kind, file))))));
       buffers.set(k, p); p.catch(() => buffers.delete(k));
     }
     return buffers.get(k);
+  }
+  // Background fetch of the next seat block's sounds while the participant is still busy (pilot2-1.2): the first seat from the
+  // practice on, the next seat right after a seat block has started. Kept as raw bytes (no decoding) and used by load(); a failed
+  // fetch is dropped silently, and the block start still shows the progress bar (with retry) for whatever is missing.
+  const raw = new Map(); let prefetched = -1;
+  const seatFiles = (i) => {
+    const f = [["main", design.references[steps[i].seat]]];
+    for (let j = i + 1; j < steps.length && steps[j].type === "trial"; j++) if (!f.some((x) => x[1] === steps[j].file)) f.push(["main", steps[j].file]);
+    return f;
+  };
+  function prefetchNext() {
+    let i = S.idx + 1; while (i < steps.length && steps[i].type !== "seat") i++;
+    if (i >= steps.length || prefetched === i) return;
+    prefetched = i;
+    const keep = new Set(seatFiles(i).map(([k, f]) => k + "/" + f));
+    for (const k of [...raw.keys()]) if (!keep.has(k)) raw.delete(k);   // bytes of an earlier seat are not needed any more
+    const todo = seatFiles(i).filter(([k, f]) => !buffers.has(k + "/" + f) && !raw.has(k + "/" + f));
+    const slots = [];
+    for (const [k, f] of todo) raw.set(k + "/" + f, new Promise((res) => slots.push(res)));
+    let n = 0;
+    const worker = async () => {   // three at a time, so the sound of the current trial is not held up
+      while (n < todo.length) {
+        const j = n++, [k, f] = todo[j];
+        try { slots[j](await fetchRaw(k, f)); } catch (e) { slots[j](null); if (raw.has(k + "/" + f)) raw.delete(k + "/" + f); }
+      }
+    };
+    for (let w = 0; w < 3; w++) worker();
   }
   async function preload(list) { // list of [kind, file]; shows progress, offers retry
     for (;;) {
@@ -277,14 +306,16 @@
     },
     async practiceIntro() {
       await preload(design.practice.map((p) => ["practice", p.file]));
+      prefetchNext();
       show(`<h1>${t("pracH")}</h1><p>${t("prac")}</p><div class="row"><button id="go">${t("start")}</button></div>`); $("#go").onclick = next;
     },
     practiceEnd() { show(`<h1>${t("pracH")}</h1><p>${t("pracEnd")}</p><div class="row"><button id="go">${t("next")}</button></div>`); $("#go").onclick = next; },
     async seat(st) {
-      buffers.clear();
-      const files = [["main", design.references[st.seat]]];
-      for (let j = S.idx + 1; j < steps.length && steps[j].type === "trial"; j++) if (!files.some((f) => f[1] === steps[j].file)) files.push(["main", steps[j].file]);
+      buffers.clear();   // decoded sounds of the earlier seat
+      const files = seatFiles(S.idx);
+      for (const k of [...raw.keys()]) if (!files.some(([a, b]) => a + "/" + b === k)) raw.delete(k);
       await preload(files); await preloadPic(st.seat);
+      prefetchNext();
       const ref = await load("main", design.references[st.seat]);
       showIn(st.seat, `<div class="panel">
         <h1>${t("seatH", { seat: seatName(st.seat) })}</h1><p>${t("seatView")}</p>
@@ -298,6 +329,7 @@
     },
     async trial(st) {
       const kind = st.practice ? "practice" : "main";
+      if (st.practice || S.idx > 0) prefetchNext();   // also after a resume in the middle of the practice or of a block
       let buf;
       try { buf = await load(kind, st.file); } catch (e) { await preload([[kind, st.file]]); buf = await load(kind, st.file); }
       const tag = st.practice ? t("practiceTag", { n: st.n, of: st.of, seat: seatName(st.seat) }) : t("progress", { seat: seatName(st.seat), n: st.n, of: st.of });

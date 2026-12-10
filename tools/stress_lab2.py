@@ -12,7 +12,8 @@ receiver can be slow, lie, hang or die, and the page server can die mid-session.
   dblclick double / triple clicks while the next sound is still loading (after a resume), and across two screens
   dblvol   slow /sysvol + double click on "volume set" must not skip the instructions
   input    hostile text in the code field (URL and typed), in free text; formula-looking code
-  dies     page server dies during a block and comes back: block finishes, next block waits with "retry"
+  dies     page server dies during a block and comes back: block finishes, the next block runs on the sounds fetched in the
+           background before the server died (pilot2-1.2), the block after it waits with "retry"
   corrupt  damaged saved sessions in localStorage must not give a blank page
   boot     design.json / language file cannot be loaded at start: message, not a blank page
   sizes    800x500, 640x400 (= 200 % zoom), portrait, 2560x1440: everything reachable, nothing cut, 3 languages
@@ -446,13 +447,14 @@ def dies(pw):
     p = new_page(ctx, errs, url(extra="&order=LRC")); front(p, "LDIES")       # L first: 3 trials in the first block (debug)
     ok(advance(p) == "trial", "server dies: first recorded trial reached")
     W.dead = True                                             # the terminal window was closed
-    w = None
-    for _ in range(3):                                        # the 3 trials of the first block are already in memory
+    w, n_at_error = None, 0
+    for _ in range(12):   # first block (3 trials) from memory, second block (3) from the bytes fetched in the background before the server died
         answer_trial(p); w = advance(p)
         if w != "trial":
             break
-    ok(len(state(p)["trials"]) == 3, f"server dies: the running block is finished from memory ({len(state(p)['trials'])} of 3)")
-    ok(w == "error", f"server dies: next block shows the load error with 'retry' (got {w})")
+    n_at_error = len(state(p)["trials"])
+    ok(n_at_error == 6, f"server dies: the running block and the next one (fetched in the background) are finished ({n_at_error} of 6)")
+    ok(w == "error", f"server dies: the block whose sounds could not be fetched shows the load error with 'retry' (got {w})")
     p.screenshot(path=f"{SHOTS}/server_dead.png")
     if w == "error":
         p.click("#re"); p.wait_for_timeout(800)
@@ -476,11 +478,11 @@ def dies(pw):
 
 def corrupt(pw):
     cases = {"not json": "{oops", "null": "null", "number": "42", "empty object": "{}", "array": "[]",
-             "no idx/trials": json.dumps({"done": False, "session": {"debug": True, "version": "pilot2-1.1", "lang": "ja"}}),
-             "bad lang": json.dumps({"idx": 3, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.1", "lang": "xx", "seat_order": "LCR", "seed": 1}}),
-             "idx beyond end": json.dumps({"idx": 999, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.1", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}}),
-             "bad seat order": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.1", "lang": "ja", "seat_order": "XYZ", "seed": 1, "session_id": "ab"}}),
-             "trials not a list": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": "x", "session": {"debug": True, "version": "pilot2-1.1", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}})}
+             "no idx/trials": json.dumps({"done": False, "session": {"debug": True, "version": "pilot2-1.2", "lang": "ja"}}),
+             "bad lang": json.dumps({"idx": 3, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.2", "lang": "xx", "seat_order": "LCR", "seed": 1}}),
+             "idx beyond end": json.dumps({"idx": 999, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.2", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}}),
+             "bad seat order": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.2", "lang": "ja", "seat_order": "XYZ", "seed": 1, "session_id": "ab"}}),
+             "trials not a list": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": "x", "session": {"debug": True, "version": "pilot2-1.2", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}})}
     b, _ = browser(pw)
     for name, val in cases.items():
         ctx = b.new_context(); errs = []

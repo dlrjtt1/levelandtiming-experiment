@@ -1,6 +1,6 @@
 // Settings of the experiment page. Edit here, not in app.js.
 window.P2_CONFIG = {
-  version: "pilot2-1.1",
+  version: "pilot2-1.2",
   minListenS: 5,            // "next" opens after this many seconds of listening (answers can be chosen from the start)
   sendTimeoutS: 45,         // a transmission with no answer after this many seconds counts as failed and is sent again later
   autoPlay: true,           // each sound starts by itself when its screen appears

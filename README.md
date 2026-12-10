@@ -3,7 +3,7 @@
 Listening-experiment page for the second pilot (BRAS CR3 hall model, AuralPaths stimuli): effects of the time and level
 differences between the direct sound and the PA-reinforced sound on localisation, timbre and image stability, at three seats.
 
-Status (2026-12-04): the page (`web/`, version pilot2-1.1: questions v0.4, rules screen, larger PA cabinets in the seat pictures) works from start to end in online and lab mode; it is served at
+Status (2026-12-10): the page (`web/`, version pilot2-1.2: as pilot2-1.1 — questions v0.4, rules screen, larger PA cabinets in the seat pictures — plus background loading of the next seat block's sounds) works from start to end in online and lab mode; it is served at
 https://dlrjtt1.github.io/levelandtiming-experiment/ (GitHub Pages) and the receiver (Google Apps Script, `gas/`, set-up in
 `gas/README.md`) is deployed and answers. Automated checks: smoke test and two lab stress tests (`tools/`). Seat pictures from
 Unreal Engine (MetaHuman performers, 3840×2160) are in `web/img/`. No ethics review is filed (decided 2026-11-30 with the supervisor:
@@ -26,6 +26,10 @@ sheet keeps the two apart in the column `mode`, and seat orders are balanced sep
   `i18n/{ko,ja,en}.json` texts, `design.json` condition list.
 - `tools/make_design.py` builds `web/design.json` from the stimulus set's `stimuli.csv`, `manifest.json` and `practice.csv`.
 - `tools/make_i18n.py` writes the three text files (edit the texts there).
+- Sound loading (pilot2-1.2): while the participant is busy, the page fetches the next seat block's sound files in the background
+  (the first seat from the practice on, the next seat right after a seat block has started; three at a time), keeps them as raw
+  bytes and decodes them only when that block starts. A failed background fetch is dropped silently; the block start still shows
+  the progress bar (with retry) for whatever is missing. Sound files, design, questions and screen texts are as in pilot2-1.1.
 - Seat and trial screens are see-through panels over a full-window picture of the hall seen from the listener's seat
   (`web/img/seat_{L,C,R}.jpg`, ear position and head direction as in the BRIRs, 94° horizontal view). See "Seat pictures".
 - `tools/test_design.js` checks of the order logic (`node tools/test_design.js`).

@@ -199,6 +199,7 @@ For example, if the singing came **clearly from a loudspeaker**, rate Question 1
 
 ### 문항 v0.4 변경 (2026-12-04, 지도교원 최종 확인 의견)
 - 사이트 버전: 문항 v0.4·"지켜 주실 것" 화면·안내문 변경·좌석 사진의 PA 캐비닛 1.5배를 반영한 판을 `pilot2-1.1`로 올렸다(이전 `pilot2-1.0`은 동작 확인용). 분석 스크립트의 기본 `--version`도 `pilot2-1.1`이므로 이전 판 세션은 "other site version"으로 빠진다.
+- 사이트 버전 `pilot2-1.2`(2026-12-10): 화면 문구·문항·자극·설계는 `pilot2-1.1`과 같고, 다음 좌석 블록의 음원을 앞 단계 동안 뒤에서 미리 받아 두는 것만 바뀌었다(온라인에서 블록 시작 때 기다리는 시간을 줄이기 위함). 분석 스크립트의 기본 `--version`도 `pilot2-1.2`다.
 - 질문 2의 1점 문구를 "겹치거나 메아리처럼 들렸다"에서 **"부자연스러웠다 / 不自然だった / Unnatural"**로 바꿨다. 질문 문장과 5점 "자연스러웠다"는 그대로다. 안내문의 예시("겹쳐 들리거나 메아리처럼")와 이해 확인 3번 문항·해설의 같은 표현도 뺐다.
 - 질문 2에 대응하는 SAQI 속성은 **Naturalness**로 한다(Lindau et al., 2014, doi:10.3813/AAA.918778). 부자연스러움의 종류는 척도 문구로 미리 정하지 않고, 1·2점의 이유 기술(`q2_reason`)을 사후에 Comb filter coloration·Post-echoes 등으로 분류한다. 분류 기준은 데이터를 보기 전에 계획서에 적어 둔다. 이유 기술은 검정에 쓰지 않는다.
 - 질문 1(Horizontal direction), 질문 3(Ghost source + Localizability)은 바꾸지 않았다.

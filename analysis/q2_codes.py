@@ -1,4 +1,4 @@
-"""Code list for classifying the written reasons for Question 2 = 1 or 2 (column q2_reason, site v0.4 / pilot2-1.1).
+"""Code list for classifying the written reasons for Question 2 = 1 or 2 (column q2_reason, site v0.4, since pilot2-1.1).
 
 Fixed before data collection (OSF pre-registration). One reason may get several codes.
 Attribute names, categories and circumscriptions are those of the Spatial Audio Quality Inventory:

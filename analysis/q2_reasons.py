@@ -1,4 +1,4 @@
-"""Classification of the reasons written for Question 2 = 1 or 2 (column q2_reason, pilot2-1.1). Rule fixed for the OSF
+"""Classification of the reasons written for Question 2 = 1 or 2 (column q2_reason, since pilot2-1.1). Rule fixed for the OSF
 pre-registration (2026-12-04):
 - every reason attached to a Q2 score of 1 or 2 is coded with the fixed list in q2_codes.py (several codes allowed);
 - one coder, the experimenter, codes all of them blind to condition, seat and participant (export gives neutral ids in
@@ -211,7 +211,7 @@ def main():
     g = e.add_mutually_exclusive_group(required=True)
     g.add_argument("--sheet", nargs=2, metavar=("TRIALS_CSV", "SESSIONS_CSV"))
     g.add_argument("--json", nargs="+")
-    e.add_argument("--version", default="pilot2-1.1", help="site version ('' = all); same default as run_analysis.py")
+    e.add_argument("--version", default="pilot2-1.2", help="site version ('' = all); same default as run_analysis.py")
     e.add_argument("--since", default="", metavar="YYYY-MM-DD", help="first day of data collection, as for run_analysis.py")
     e.add_argument("--seed", type=int, required=True, help="random seed for the order, the ids and the recoding subset")
     e.add_argument("--all-listeners", action="store_true", help="also excluded listeners (default: main analysis sample)")
