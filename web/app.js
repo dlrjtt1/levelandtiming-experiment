@@ -196,7 +196,17 @@
     return o;
   }
   // ---------- screens ----------
-  const next = () => { stop(); S.idx++; save(); run(); };
+  // "Back" (pilot2-1.4): only on the screens before the practice; each goes to the screen just before it, never to the consent.
+  // A screen entered again (forward or back) is done afresh: its stored values are cleared and set again when it is left.
+  const BACK_FROM = new Set(["headphones", "lrcheck", "volume", "instructions", "quiz", "practiceIntro"]);
+  const BACK_TO = new Set(["rules", "headphones", "lrcheck", "volume", "instructions", "quiz"]);
+  const RESET = { rules: ["rules_at"], headphones: ["headphone"], lrcheck: ["lr_check_errors"], volume: ["volume_setting", "volume_system", "volume_listen_s"], quiz: ["quiz_attempts", "quiz_wrong"] };
+  const enter = () => { for (const k of RESET[steps[S.idx].type] || []) delete S.session[k]; };
+  const canBack = () => { const st = steps[S.idx], prev = steps[S.idx - 1]; return !!(st && prev && BACK_FROM.has(st.type) && BACK_TO.has(prev.type)); };
+  const bk = () => (canBack() ? `<button class="ghost back" id="bk">${t("back")}</button>` : "");
+  const back = () => { if (!canBack()) return; stop(); S.idx--; S.session.back_count = (S.session.back_count || 0) + 1; enter(); save(); run(); };
+  const bindBack = (before) => { const b = $("#bk"); if (b) b.onclick = () => { if (before && before() === false) return; b.disabled = true; back(); }; };
+  const next = () => { stop(); S.idx++; enter(); save(); run(); };
   const screens = {
     consent() {
       // The code is assigned at random (from the session id) and nobody can change it: not in the field, not with ?pid=.
@@ -220,7 +230,8 @@
     headphones() {
       show(`<h1>${t("hpH")}</h1>${t("hp")}<p><label>${t("hpModel")}<br><input type="text" id="hp" maxlength="80"></label></p>
         <label class="check"><input type="checkbox" id="ok"><span>${t("hpCheck")}</span></label>
-        <div class="row"><button id="go" disabled>${t("next")}</button></div>`);
+        <div class="row">${bk()}<button id="go" disabled>${t("next")}</button></div>`);
+      bindBack();
       const upd = () => { $("#go").disabled = !($("#ok").checked && $("#hp").value.trim()); };
       $("#ok").onchange = upd; $("#hp").oninput = upd;
       $("#go").onclick = () => { S.session.headphone = $("#hp").value.trim(); next(); };
@@ -231,7 +242,9 @@
         seq = Math.random() < 0.5 ? ["L", "R"] : ["R", "L"]; i = 0;
         show(`<h1>${t("lrH")}</h1><p>${t("lr")}</p>${msg ? `<p class="warn">${msg}</p>` : ""}
           <div class="lr"><button id="pl" class="playbig" aria-label="${t("play")}"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
-          <div class="row"><button class="ghost" id="bl" disabled>${t("left")}</button><button class="ghost" id="br" disabled>${t("right")}</button></div><p class="note" id="st">0 / 2</p></div>`);
+          <div class="row"><button class="ghost" id="bl" disabled>${t("left")}</button><button class="ghost" id="br" disabled>${t("right")}</button></div><p class="note" id="st">0 / 2</p></div>
+          ${canBack() ? `<div class="row">${bk()}</div>` : ""}`);
+        bindBack(stopTone);
         $("#pl").onclick = () => {   // one beep at a time: repeated clicks would stack the tones (8 clicks = about 13 dB above the loudest stimulus)
           const pl = $("#pl"); pl.disabled = true; beep(seq[i]); $("#bl").disabled = $("#br").disabled = false;
           setTimeout(() => { if (pl.isConnected) pl.disabled = false; }, 1400);
@@ -239,13 +252,14 @@
         const ans = (a) => {
           if (a !== seq[i]) { S.session.lr_check_errors = (S.session.lr_check_errors || 0) + 1; save(); return begin(t("lrWrong")); }
           i++; $("#bl").disabled = $("#br").disabled = true; $("#st").textContent = `${i} / 2`;
-          if (i === 2) show(`<h1>${t("lrH")}</h1><p>${t("lrOk")}</p><div class="row"><button id="go">${t("next")}</button></div>`), ($("#go").onclick = next);
+          if (i === 2) show(`<h1>${t("lrH")}</h1><p>${t("lrOk")}</p><div class="row">${bk()}<button id="go">${t("next")}</button></div>`), ($("#go").onclick = next), bindBack(stopTone);
         };
         $("#bl").onclick = () => ans("L"); $("#br").onclick = () => ans("R");
       };
       let tone = null;
+      function stopTone() { if (tone) { try { tone.stop(); } catch (e) { /* already stopped */ } tone = null; } }
       const beep = (side) => { // three short tones in one ear; a tone still playing (e.g. after a wrong answer restarted the check) is stopped first
-        if (tone) { try { tone.stop(); } catch (e) { /* already stopped */ } tone = null; }
+        stopTone();
         const c = ac(), m = c.createChannelMerger(2), g = c.createGain(), o = c.createOscillator(); tone = o;
         o.frequency.value = 500; g.gain.value = 0; o.connect(g); g.connect(m, 0, side === "L" ? 0 : 1); m.connect(c.destination);
         const t0 = c.currentTime + 0.05;
@@ -260,7 +274,7 @@
       const LAB = MODE === "lab";   // lab: the experimenter types the device setting (required); online: optional self-report
       show(`<h1>${t("volH")}</h1>${t("vol")}${LAB ? `<p>${t("volLab")}</p>` : ""}<div class="row"><button id="pl">${t("play")}</button></div>
         <p><label>${t(LAB ? "volSetLab" : "volSetOnline")}<br><input type="text" id="vs" maxlength="40" value="${(S.session.volume_setting || "").replace(/"/g, "")}"></label></p>
-        <div class="row"><button id="go" disabled>${t("volDone")}</button></div>`);
+        <div class="row">${bk()}<button id="go" disabled>${t("volDone")}</button></div>`);
       let t0 = 0, heard = 0, listened = false, typed = false, sys = null, leaving = false;
       const upd = () => { const b = $("#go"); if (b && !leaving) b.disabled = !(listened && (!LAB || $("#vs").value.trim())); };
       $("#vs").oninput = () => { typed = true; upd(); };
@@ -275,9 +289,10 @@
         play(buf, { loop: true, onstop: () => { heard += (performance.now() - t0) / 1000; const b = $("#pl"); if (b) b.textContent = t("play"); } });
         setTimeout(() => { listened = true; upd(); }, DEBUG ? 300 : 3000);
       };
-      $("#go").onclick = async () => { if (leaving) return; leaving = true; $("#go").disabled = true; clearInterval(poll); S.session.volume_setting = $("#vs").value.trim(); if (LAB) S.session.volume_system = await sysvol(); stop(); S.session.volume_listen_s = Math.round(heard * 10) / 10; next(); };
+      bindBack(() => { if (leaving) return false; leaving = true; clearInterval(poll); stop(); });
+      $("#go").onclick = async () => { if (leaving) return; leaving = true; if ($("#bk")) $("#bk").disabled = true; /* "Next" waits for the Mac volume reading: no "Back" meanwhile */ $("#go").disabled = true; clearInterval(poll); S.session.volume_setting = $("#vs").value.trim(); if (LAB) S.session.volume_system = await sysvol(); stop(); S.session.volume_listen_s = Math.round(heard * 10) / 10; next(); };
     },
-    instructions() { show(`<h1>${t("insH")}</h1>${t("ins")}<div class="row"><button id="go">${t("next")}</button></div>`); $("#go").onclick = next; },
+    instructions() { show(`<h1>${t("insH")}</h1>${t("ins")}<div class="row">${bk()}<button id="go">${t("next")}</button></div>`); $("#go").onclick = next; bindBack(); },
     quiz() {
       // comprehension check on the meaning of the questions (no sound). Wrong answers show the explanation; retry until all correct.
       const items = [["qz1", "a"], ["qz2", "b"], ["qz3", "a"]], opts = { qz1: ["c", "a", "d", "b"], qz2: ["d", "a", "b", "c"], qz3: ["b", "a"] };
@@ -286,7 +301,8 @@
       const ref = `<div class="qref"><p class="note">${t("qzRef")}</p>` + ["q1", "q2", "q3"].map((q) => `<div class="q">${qtext(t(q))}${scale("ref_" + q, t(q + "a"), t(q + "b"))}</div>`).join("") + `</div>`;
       show(`<h1>${t("qzH")}</h1><p>${t("qz")}</p>` + ref + items.map(([k]) => `<div class="q quiz" id="${k}"><div class="t">${t(k)}</div>` +
         opts[k].map((o) => `<label class="check"><input type="radio" name="${k}" value="${o}"><span>${t(k === "qz3" ? "qz3" + o : ch[o])}</span></label>`).join("") +
-        `<p class="why" hidden>${t(k + "why")}</p></div>`).join("") + `<div class="row"><button id="go" disabled>${t("qzCheck")}</button></div>`);
+        `<p class="why" hidden>${t(k + "why")}</p></div>`).join("") + `<div class="row">${bk()}<button id="go" disabled>${t("qzCheck")}</button></div>`);
+      bindBack();
       app.querySelectorAll(".qref input").forEach((e) => { e.disabled = true; e.tabIndex = -1; });
       const upd = () => { $("#go").disabled = !items.every(([k]) => val(k)); };
       app.querySelectorAll(".quiz input").forEach((e) => (e.onchange = upd));
@@ -307,7 +323,7 @@
     async practiceIntro() {
       await preload(design.practice.map((p) => ["practice", p.file]));
       prefetchNext();
-      show(`<h1>${t("pracH")}</h1><p>${t("prac")}</p><div class="row"><button id="go">${t("start")}</button></div>`); $("#go").onclick = next;
+      show(`<h1>${t("pracH")}</h1><p>${t("prac")}</p><div class="row">${bk()}<button id="go">${t("start")}</button></div>`); $("#go").onclick = next; bindBack();
     },
     practiceEnd() { show(`<h1>${t("pracH")}</h1><p>${t("pracEnd")}</p><div class="row"><button id="go">${t("next")}</button></div>`); $("#go").onclick = next; },
     async seat(st) {

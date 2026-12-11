@@ -3,7 +3,7 @@ Each entry is (ko, ja, en). Run: python tools/make_i18n.py"""
 import json, os
 T = {
  "title": ("청취 실험", "聴取実験", "Listening experiment"),
- "next": ("다음", "次へ", "Next"), "start": ("시작", "開始", "Start"), "play": ("재생", "再生", "Play"), "stop": ("정지", "停止", "Stop"), "replay": ("다시 듣기", "もう一度聞く", "Listen again"),
+ "next": ("다음", "次へ", "Next"), "back": ("이전", "戻る", "Back"), "start": ("시작", "開始", "Start"), "play": ("재생", "再生", "Play"), "stop": ("정지", "停止", "Stop"), "replay": ("다시 듣기", "もう一度聞く", "Listen again"),
  "loading": ("소리를 불러오는 중입니다…", "音を読み込んでいます…", "Loading sounds…"),
  "loadError": ("소리를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주십시오.", "音を読み込めませんでした。インターネット接続を確認して、もう一度お試しください。", "The sounds could not be loaded. Please check your connection and try again."),
  "retry": ("다시 시도", "再試行", "Try again"),

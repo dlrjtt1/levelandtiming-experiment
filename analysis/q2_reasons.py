@@ -211,7 +211,7 @@ def main():
     g = e.add_mutually_exclusive_group(required=True)
     g.add_argument("--sheet", nargs=2, metavar=("TRIALS_CSV", "SESSIONS_CSV"))
     g.add_argument("--json", nargs="+")
-    e.add_argument("--version", default="pilot2-1.3", help="site version ('' = all); same default as run_analysis.py")
+    e.add_argument("--version", default="pilot2-1.4", help="site version ('' = all); same default as run_analysis.py")
     e.add_argument("--since", default="", metavar="YYYY-MM-DD", help="first day of data collection, as for run_analysis.py")
     e.add_argument("--seed", type=int, required=True, help="random seed for the order, the ids and the recoding subset")
     e.add_argument("--all-listeners", action="store_true", help="also excluded listeners (default: main analysis sample)")

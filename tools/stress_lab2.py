@@ -478,11 +478,11 @@ def dies(pw):
 
 def corrupt(pw):
     cases = {"not json": "{oops", "null": "null", "number": "42", "empty object": "{}", "array": "[]",
-             "no idx/trials": json.dumps({"done": False, "session": {"debug": True, "version": "pilot2-1.3", "lang": "ja"}}),
-             "bad lang": json.dumps({"idx": 3, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.3", "lang": "xx", "seat_order": "LCR", "seed": 1}}),
-             "idx beyond end": json.dumps({"idx": 999, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.3", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}}),
-             "bad seat order": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.3", "lang": "ja", "seat_order": "XYZ", "seed": 1, "session_id": "ab"}}),
-             "trials not a list": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": "x", "session": {"debug": True, "version": "pilot2-1.3", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}})}
+             "no idx/trials": json.dumps({"done": False, "session": {"debug": True, "version": "pilot2-1.4", "lang": "ja"}}),
+             "bad lang": json.dumps({"idx": 3, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.4", "lang": "xx", "seat_order": "LCR", "seed": 1}}),
+             "idx beyond end": json.dumps({"idx": 999, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.4", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}}),
+             "bad seat order": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": [], "session": {"debug": True, "version": "pilot2-1.4", "lang": "ja", "seat_order": "XYZ", "seed": 1, "session_id": "ab"}}),
+             "trials not a list": json.dumps({"idx": 2, "sent": 0, "done": False, "trials": "x", "session": {"debug": True, "version": "pilot2-1.4", "lang": "ja", "seat_order": "LCR", "seed": 1, "session_id": "ab"}})}
     b, _ = browser(pw)
     for name, val in cases.items():
         ctx = b.new_context(); errs = []
@@ -584,12 +584,15 @@ def monkey_run(pw, debug, seconds, seed):
     # Two separate single clicks about 12 ms apart (detail = 1 each, e.g. on the one button of the practice-end and break
     # screens) can both land before the next 2 ms sample: two steps with two separate clicks between them is allowed.
     # A double click is one click with detail 1 and one with detail 2, so it is counted once and still caught.
+    # One step back is the "Back" button (pilot2-1.4); the page itself refuses it outside the screens before the practice.
     ctx.add_init_script("""(() => { let ev = 0, ck = 0, last = null, lastEv = -1, lastCk = 0; const bad = () => JSON.parse(sessionStorage.getItem('__viol') || '[]');
       for (const k of ['click', 'keydown', 'change', 'input']) addEventListener(k, (e) => { ev++; if (k === 'click' && e.detail <= 1) ck++; }, true);
       setInterval(() => { const s = window.__p2 && window.__p2.state(); if (!s) return; const i = s.idx;
         if (last !== null && i !== last) {
           const twoClicks = i === last + 2 && ck - lastCk >= 2;
-          if ((i !== last + 1 && !twoClicks) || ev === lastEv) { const v = bad(); v.push([last, i, ev === lastEv ? 'no input between' : 'jump', ck - lastCk]); sessionStorage.setItem('__viol', JSON.stringify(v)); }
+          const back = i === last - 1;   // "Back" on the screens before the practice (pilot2-1.4): one step back is allowed
+          if (back) { const bk = JSON.parse(sessionStorage.getItem('__backs') || '[]'); bk.push([last, i]); sessionStorage.setItem('__backs', JSON.stringify(bk)); }
+          if ((i !== last + 1 && !twoClicks && !back) || ev === lastEv) { const v = bad(); v.push([last, i, ev === lastEv ? 'no input between' : 'jump', ck - lastCk]); sessionStorage.setItem('__viol', JSON.stringify(v)); }
           lastEv = ev; lastCk = ck; }
         last = i; }, 2); })();""")
     u = url(debug=debug); p = new_page(ctx, errs, u)
@@ -672,6 +675,12 @@ def monkey_run(pw, debug, seconds, seed):
     ok(not errs, f"{tag}: no page errors {errs[:3]}")
     viol = json.loads(p.evaluate("sessionStorage.getItem('__viol') || '[]'"))
     ok(not viol, f"{tag}: watched from inside the page, no screen was skipped and no input moved two steps {viol[:5]}")
+    backs = json.loads(p.evaluate("sessionStorage.getItem('__backs') || '[]'"))
+    types = p.evaluate("window.__p2.steps().map((s) => s.type)")
+    from_ok = {"headphones", "lrcheck", "volume", "instructions", "quiz", "practiceIntro"}
+    bad_back = [(a_, b_, types[a_]) for a_, b_ in backs if types[a_] not in from_ok or types[b_] == "consent"]
+    ok(not bad_back, f"{tag}: steps back only from the screens before the practice, never to the consent ({len(backs)} back, bad {bad_back[:5]})")
+    notes.append(f"{tag}: {len(backs)} steps back, back_count {S['session'].get('back_count', 0)}")
     if jumps:
         notes.append(f"{tag}: the outside sampler saw {jumps[:4]} (two steps between two samples; the in-page watch is the check)")
     ok([t["index"] for t in tr] == list(range(1, len(tr) + 1)), f"{tag}: trial indices 1..{len(tr)} with no gap or repeat")

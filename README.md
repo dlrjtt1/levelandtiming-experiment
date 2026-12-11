@@ -3,7 +3,7 @@
 Listening-experiment page for the second pilot (BRAS CR3 hall model, AuralPaths stimuli): effects of the time and level
 differences between the direct sound and the PA-reinforced sound on localisation, timbre and image stability, at three seats.
 
-Status (2026-12-11): the page (`web/`, version pilot2-1.3: as pilot2-1.1 — questions v0.4, rules screen, larger PA cabinets in the seat pictures — plus background loading of the next seat block's sounds (1.2) and score labels (5 / 1) in the table at the end of the rating instructions (1.3)) works from start to end in online and lab mode; it is served at
+Status (2026-12-11): the page (`web/`, version pilot2-1.4: as pilot2-1.1 — questions v0.4, rules screen, larger PA cabinets in the seat pictures — plus background loading of the next seat block's sounds (1.2) and score labels (5 / 1) in the table at the end of the rating instructions (1.3) and a "Back" button on the screens before the practice (1.4)) works from start to end in online and lab mode; it is served at
 https://dlrjtt1.github.io/levelandtiming-experiment/ (GitHub Pages) and the receiver (Google Apps Script, `gas/`, set-up in
 `gas/README.md`) is deployed and answers. Automated checks: smoke test and two lab stress tests (`tools/`). Seat pictures from
 Unreal Engine (MetaHuman performers, 3840×2160) are in `web/img/`. No ethics review is filed (decided 2026-11-30 with the supervisor:
@@ -26,6 +26,11 @@ sheet keeps the two apart in the column `mode`, and seat orders are balanced sep
   `i18n/{ko,ja,en}.json` texts, `design.json` condition list.
 - `tools/make_design.py` builds `web/design.json` from the stimulus set's `stimuli.csv`, `manifest.json` and `practice.csv`.
 - `tools/make_i18n.py` writes the three text files (edit the texts there).
+- "Back" (pilot2-1.4): the screens from the headphone check (online) or the left–right check (lab) to the practice intro have a
+  quiet "Back" button left of "Next" that goes to the screen just before (never to the consent; nothing after the practice has
+  started). A screen entered again is done afresh: its stored values (rules time, headphone model, left–right errors, volume
+  setting and listening time, quiz attempts and wrong answers) are cleared on entry and set again when it is left, so the last
+  pass is what is stored. `back_count` in the session counts the steps back.
 - Sound loading (pilot2-1.2): while the participant is busy, the page fetches the next seat block's sound files in the background
   (the first seat from the practice on, the next seat right after a seat block has started; three at a time), keeps them as raw
   bytes and decodes them only when that block starts. A failed background fetch is dropped silently; the block start still shows
@@ -36,7 +41,10 @@ sheet keeps the two apart in the column `mode`, and seat orders are balanced sep
 - `tools/smoke_test.py` full run, online and lab mode (`python tools/smoke_test.py`). The receiver is answered by the test in
   both modes, so no test session reaches the real sheet.
 - `tools/stress_lab.py`, `tools/stress_lab2.py` stress tests of the page: odd participant behaviour (double clicks, reloads, two tabs, random input for a whole session), a receiver that is down, slow, silent or answers `ok:false`, a page server that dies mid-block, blocked storage, damaged saved sessions, small windows. Nothing reaches the real sheet. `stress_lab2.py` runs the lab mode by default and the online mode with `MODE=online python tools/stress_lab2.py` (headphone screen, code W…, no Mac volume check).
-- The three tools use Google Chrome if it is installed, otherwise Playwright's own Chromium (`python -m playwright install chromium` once, e.g. on a Mac with only Brave). They follow the pilot2-1.1 screens: rules screen after consent, and a reason typed whenever Q2 is 1 or 2.
+- `tools/back_test.py` the "Back" button (pilot2-1.4), online and lab: random steps back on the screens before the practice (also
+  while a sound plays), a reload in the middle, then the whole session; checks where "Back" appears, that a screen is done afresh
+  and the last pass is stored, `back_count`, that no sound keeps playing, and that all trials are sent (`python tools/back_test.py [runs]`).
+- These tools use Google Chrome if it is installed, otherwise Playwright's own Chromium (`python -m playwright install chromium` once, e.g. on a Mac with only Brave). They follow the pilot2-1.1 screens: rules screen after consent, and a reason typed whenever Q2 is 1 or 2.
 - `tools/results_to_csv.py` downloaded result files -> `sessions.csv`, `trials.csv`.
 
 ## Audio
